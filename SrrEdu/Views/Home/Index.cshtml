@@ -1,0 +1,257 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="row container">
+    <section class="main-banner-sec">
+        @* <div class="banner-sec-in">
+            <video loop="true" autoplay="autoplay" controls="" muted="">
+                <source src="videos/Digital globe.mp4" type="video/mp4">
+                <source src="videos/Digital globe.mp4" type="video/ogg">
+            </video>
+            <div class="bg-overlay"></div>
+        </div> *@
+        <div class="bottom-path">
+            <img src="images/vector.png" class="w-100">
+        </div>
+        <div class="main-content">
+            <h1 class="fw-bold mb-3">Learn Programming in <b>SRR</b></h1>
+            <p class="mb-3 w-50 mx-auto">We think that acquiring and comprehending information in one's own tongue will bring out the best in everyone and, without a doubt, make them a master in the subject.</p>
+            <a asp-area="" asp-controller="Home" asp-action="python" class="btn btn-light rounded-pill px-3">Explore Programs</a>
+        </div>
+    </section>
+    <section class="courses-sec pb-5 pt-0">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="h1 fw-bold text-white text-center mb-2">Courses in SRR</div>
+                    <div class="theme-divider"></div>
+                </div>
+            </div>
+            <div class="row pt-5 justify-content-center">
+                <div class="col-md-3">
+                    <div class="card rounded-3 bg-black shadow-theme">
+                        <img src="images/pythonlogo.png" class="card-img-top rounded-3" alt="...">
+                        <div class="card-body">
+                            <div class="fw-bold h3 text-center">Python</div>
+                            <div class="row py-3">
+                                <div class="col-md-6">
+                                    <span class="date">
+                                        <span>Course Launched:<br><b>Recorded</b></span>
+                                    </span>
+                                </div>
+                                <div class="col-md-6">
+                                    <span class="vacancy border-theme py-3">
+                                        <span>Limited Seats Only </span>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="text-center">
+                                <a asp-area="" asp-controller="Home" asp-action="python" class="btn  btn-theme rounded-pill px-4">Know More <span><i class="fa fa-long-arrow-right" aria-hidden="true"></i></span></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="col-md-3">
+                    <div class="card rounded-3 bg-black shadow-theme">
+                        <img src="images/c.png" class="card-img-top rounded-3" alt="...">
+                        <div class="card-body">
+                            <div class="fw-bold h3 text-center">C Programming</div>
+                            <div class="row py-3">
+                                <div class="col-md-6">
+                                    <span class="date">
+                                        <span><b>Online Batch <br>Starts On: <br>18 June 2024</b></span>
+                                    </span>
+                                </div>
+                                <div class="col-md-6">
+                                    <span class="vacancy border-theme py-3">
+                                        <span>Limited Seats Only</span>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="text-center">
+                                <a asp-area="" asp-controller="Home" asp-action="clanguage" class="btn  btn-theme rounded-pill px-4">Know More <span><i class="fa fa-long-arrow-right" aria-hidden="true"></i></span></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card rounded-3 bg-black shadow-theme">
+                        <img src="images/devps logo in course.png" class="card-img-top rounded-3" alt="...">
+                        <div class="card-body">
+                            <div class="fw-bold h3 text-center">DevOps</div>
+                            <div class="row py-3">
+                                <div class="col-md-6">
+                                    <span class="date">
+                                        <span>Course Launched:<br><b>Recorded</b></span>
+                                    </span>
+                                </div>
+                                <div class="col-md-6">
+                                    <span class="vacancy border-theme py-3">
+                                        <span>Limited Seats Only</span>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="text-center">
+                                <a asp-area="" asp-controller="Home" asp-action="devops" class="btn  btn-theme rounded-pill px-4">Know More <span><i class="fa fa-long-arrow-right" aria-hidden="true"></i></span></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </section>
+    <section class="testimonial text-center">
+        <div class="container">
+
+            <div class="heading white-heading">
+                Testimonial
+            </div>
+            <div id="testimonial4" class="carousel slide testimonial4_indicators testimonial4_control_button thumb_scroll_x swipe_x pointer-event" data-bs-ride="carousel" data-pause="hover" data-interval="5000" data-duration="2000">
+
+                <div class="carousel-inner" role="listbox">
+                    <div class="carousel-item">
+                        <div class="testimonial4_slide">
+                            <img src="images/r19.jpg" class="img-circle img-responsive">
+                            <p>He is a very thoughtful teacher who puts a lot of thought into how he presents python. His clssess were engaging, useful, and he was very patient with everyone in class.</p>
+                            <h4>Palle prathima </h4>
+                            <p class="text-grey mb-0 mt-0">Sree chaithanya institute of technology science and engineering, CSE </p>
+                        </div>
+                    </div>
+                    <div class="carousel-item active">
+                        <div class="testimonial4_slide">
+                            <img src="images/r2.jpg" class="img-circle img-responsive">
+                            <p>Python classes are very easy to understand. Kiran sir teaching made coding easy. He ellaborates each and every topic in a detailed view. Lms made me to revise / follow the class offline. Overall paisavasool course. </p>
+                            <h4>Sravani Yakamuri</h4>
+                            <p class="text-grey mb-0 mt-0">-Jntu ECE</p>
+                        </div>
+                    </div>
+                    <div class="carousel-item">
+                        <div class="testimonial4_slide">
+                            <img src="images/r1.jpg" class="img-circle img-responsive">
+                            <p>I am non it student. I would like to job in IT sector.my brother suggest me to join the SRR TECHNOLOGIES INSTITUT.it is very helpful for me and also who can join this must have get knowledge and teaching also good. they should teach easily in telugu.</p>
+                            <h4>Kalyani </h4>
+                            <p class="text-grey mb-0 mt-0">- St.ann's college, MBA</p>
+                        </div>
+                    </div>
+                    <div class="carousel-item">
+                        <div class="testimonial4_slide">
+                            <img src="images/r7.jpg" class="img-circle img-responsive">
+                            <p>Trainer explained the things very clearly and also helped us to improve our skilled on how to write the basic programs and building logics to solve the real world problems.</p>
+                            <h4>Ratnakar babu Tarivitla</h4>
+                            <p class="text-grey mb-0 mt-0">- Vignan’s Institute of Information Technology,Cse </p>
+                            <p class="text-grey mb-0 mt-0">- Employee at Cognizant technologies </p>
+                        </div>
+                    </div>
+                    <div class="carousel-item">
+                        <div class="testimonial4_slide">
+                            <img src="images/r10.jpg" class="img-circle img-responsive">
+                            <p>
+                                "Before joining this course I am not having any knowledge about python but after joining this session i got 100% idea on python .Really I am like this course and explanation is very nice to learn sir
+                                and thank you so much to SRR TECHNOLOGIES INSTITUT team.."
+                            </p>
+                            <h4>Pavithra B</h4>
+                            <p class="text-grey mb-0 mt-0">-Kmm Institute of Post Graduate Studies,tirupathi,MCA</p>
+                        </div>
+                    </div>
+                </div>
+                <a class="carousel-control-prev" href="#testimonial4" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon"></span>
+                </a>
+                <a class="carousel-control-next" href="#testimonial4" data-bs-slide="next">
+                    <span class="carousel-control-next-icon"></span>
+                </a>
+            </div>
+        </div>
+    </section>
+    <section class="section2 mt-5">
+        <div class="container-fluid">
+            <div class="top-sec text-center">
+                <h6 class="fw-bold text-theme mt-0 mb-4">COMPANIES</h6>
+                <div class="h1 mb-2">Our Students Work At</div>
+                <div class="theme-divider"></div>
+            </div>
+            <div class="companies px-5 my-5">
+                <div class="SlickSlider slick-initialized slick-slider">
+                    <div class="slick-list draggable">
+                        <div class="slick-track">
+                           <span class="slick-img slick-slide slick-cloned" data-slick-index="-4" id="" aria-hidden="true" tabindex="-1" style="width: 229px;">
+                                <img class="rounded-3" src="images/cp13.png">
+                            </span><span class="slick-img slick-slide slick-cloned" data-slick-index="-2" id="" aria-hidden="true" tabindex="-1" style="width: 229px;">
+                                <img class="rounded-3" src="images/cp15.png">
+                            </span><span class="slick-img slick-slide" data-slick-index="0" aria-hidden="true" tabindex="-1" style="width: 229px;">
+                                <img class="rounded-3" src="images/cp1.png">
+                            </span><span class="slick-img slick-slide slick-current slick-active" data-slick-index="2" aria-hidden="false" tabindex="0" style="width: 229px;">
+                                <img class="rounded-3" src="images/cp3.png">
+                            </span><span class="slick-img slick-slide slick-active" data-slick-index="3" aria-hidden="false" tabindex="0" style="width: 229px;">
+                                <img class="rounded-3" src="images/cp4.png">
+                            </span><span class="slick-img slick-slide slick-active" data-slick-index="5" aria-hidden="false" tabindex="0" style="width: 229px;">
+                                <img class="rounded-3" src="images/cp6.png">
+                            </span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+   </div>
+   <div class="row">
+    <section class="footer bg-dark pt-5 pb-3 mt-3">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3">
+                    @* <div class="footer-logo">
+                        <img src="images/logo.png" class="w-50">
+                    </div> *@
+                    <p class="mt-3">SRR offers industrial training in emerging technologies like Python, Data Science, Artificial Intelligence, and DevOps in Telugu.</p>
+                </div>
+                <div class="col-md-3">
+                    <div class="h5 fw-bold">Follow Us</div>
+                    <div class="theme-divider2 mb-3"></div>
+                    <div class="social">
+                        <ul class="list-unstyled">
+                            <li><a href="https://www.instagram.com/" target="_blank" class="text-white text-decoration-none"><i class="fa fa-instagram" aria-hidden="true"></i> Instagram</a></li>
+                            <li><a href="https://youtube.com/" target="_blank" class="text-white text-decoration-none"><i class="fa fa-youtube-play" aria-hidden="true"></i> Youtube</a></li>
+                            <li><a href="https://www.linkedin.com/" target="_blank" class="text-white text-decoration-none"><i class="fa fa-linkedin-square" aria-hidden="true"></i> Linkedin</a></li>
+                            <li><a href="https://t.me/" target="_blank" class="text-white text-decoration-none"><i class="fa fa-telegram" aria-hidden="true"></i> Telegram</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="h5 fw-bold">Courses</div>
+                    <div class="theme-divider2 mb-3"></div>
+                    <div class="social">
+                        <ul class="list-unstyled">
+                            <li><a asp-area="" asp-controller="Home" asp-action="python" class="text-white text-decoration-none">Python</a></li>
+                            <!--<li><a href="Java-Programming-Telugu.html" class="text-white text-decoration-none">Java</a></li>-->
+                            <li><a asp-area="" asp-controller="Home" asp-action="devops" class="text-white text-decoration-none">DevOps</a></li>
+                            <li><a asp-area="" asp-controller="Home" asp-action="clanguage" class="text-white text-decoration-none">C Programming</a></li>
+
+
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="h5 fw-bold">Quick Links</div>
+                    <div class="theme-divider2 mb-3"></div>
+                    <div class="social">
+                        <ul class="list-unstyled">
+                            <li><a asp-area="" asp-controller="Home" asp-action="Index" class="text-white text-decoration-none">Home</a></li>
+                            <li><a asp-area="" asp-controller="Home" asp-action="About" class="text-white text-decoration-none">About Us</a></li>
+                            <li><a asp-area="" asp-controller="Home" asp-action="Refound" class="text-white text-decoration-none">Refund and Cancellation Policy</a></li>
+                            <li><a asp-area="" asp-controller="Home" asp-action="contact" class="text-white text-decoration-none">Contact Us</a></li>
+                            <li><a asp-area="" asp-controller="Home" asp-action="privacy1" class="text-white text-decoration-none">Privacy</a></li>
+                            <li><a asp-area="" asp-controller="Home" asp-action="termsandconditions" class="text-white text-decoration-none">Terms and Conditions</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+   </div>
