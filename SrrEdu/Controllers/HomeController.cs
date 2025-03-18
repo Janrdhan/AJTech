@@ -1,14 +1,26 @@
+﻿using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
+using Newtonsoft.Json;
+using Org.BouncyCastle.Asn1.X509;
 using Razorpay.Api;
 using SrrEdu.Models;
+using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
+using System.Globalization;
+using System.Net.Http;
+using System.Security.Cryptography;
+using System.Text;
+using static Org.BouncyCastle.Math.EC.ECCurve;
 
 namespace SrrEdu.Controllers
 {
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
+        private string MerchantKey = "LON4M5HEY"; // Replace with actual key
+        private string SaltKey = "WANNC3KTX"; // Replace with actual salt
+        private string EasebuzzApiUrl = "https://testpay.easebuzz.in/payment/initiateLink"; // Use production URL for live payments
 
         public HomeController(ILogger<HomeController> logger)
         {
@@ -49,14 +61,31 @@ namespace SrrEdu.Controllers
         }
         public IActionResult termsandconditions()
         {
+            string salt = "XXXXXX";
+            string Key = "XXXXXX";
+            string env = "test";    // test for testing env and prod for production use wisely
+           // Easebuzz t = new Easebuzz(salt, Key, env);
+
+
             return View();
         }
 
-        [HttpPost]
-        public async Task<JsonResult> IntiatePayment(int amount, string cardnumber, string selectedgateway)
+        static string GenerateHash(PaymentRequestModel request)
         {
-            var key = "rzp_live_vFGMDy7p89ud40";
-            var secrate = "e6GShvsrvi1PrymKNHV74esm";
+            string hashSequence = $"{request.Key}|{request.TxnId}|{request.Amount}|{request.ProductInfo}|{request.FirstName}|{request.Email}|{request.Udf1}|{request.Udf2}|{request.Udf3}|{request.Udf4}|{request.Udf5}|{request.Udf6}|{request.Udf7}|{request.Udf8}|{request.Udf9}|{request.Udf10}|{request.Salt}";
+            using (var sha512 = SHA512.Create())
+            {
+                byte[] hashBytes = sha512.ComputeHash(Encoding.UTF8.GetBytes(hashSequence));
+                return BitConverter.ToString(hashBytes).Replace("-", "").ToLower();
+            }
+        }
+
+
+        [HttpPost]
+        public async Task<JsonResult> IntiatePayment(int amount, string cardnumber, string selectedgateway=null)
+        {
+            var key = "rzp_test_lGsdswJA3Wc7jY";
+            var secrate = "a8NHWgCI8mvxEyOa1Y9vq7p8";
             RazorpayClient razorpayClient = new RazorpayClient(key, secrate);
             Dictionary<string, object> data = new Dictionary<string, object>();
             data.Add("amount", Convert.ToDecimal(amount) * 100);
@@ -75,8 +104,8 @@ namespace SrrEdu.Controllers
             //return Ok();
             try
             {
-                var key = "rzp_live_vFGMDy7p89ud40";
-                var secrate = "e6GShvsrvi1PrymKNHV74esm";
+                var key = "rzp_test_lGsdswJA3Wc7jY";
+                var secrate = "a8NHWgCI8mvxEyOa1Y9vq7p8";
                 RazorpayClient _razorpayClient = new RazorpayClient(key, secrate);
 
                 Utils.verifyPaymentSignature(attributes);
@@ -86,7 +115,7 @@ namespace SrrEdu.Controllers
                 var dhsds = payment["status"];
                 var dsjf = razorPayCard["issuer"];
                 var hdsj = razorPayCard["network"];
-                var hcc = razorPayCard["sub_type"] == null ? null: razorPayCard["sub_type"];
+                var hcc = razorPayCard["sub_type"] == null ? null: razorPayCard["sub_type"].Value;
                 dhsds = dhsds.ToString();
                 dsjf = dsjf.ToString();
                 hdsj = hdsj.ToString();
@@ -103,10 +132,175 @@ namespace SrrEdu.Controllers
 
         }
 
-        public IActionResult About()
+        public string GenerateHash(string key, string txnid, string salt)
+        {
+            string hashString = $"{key}|{txnid}|{salt}"; // Concatenate in required format
+
+            using (SHA512 sha512 = SHA512.Create())
+            {
+                byte[] hashBytes = sha512.ComputeHash(Encoding.UTF8.GetBytes(hashString));
+                StringBuilder hashStringBuilder = new StringBuilder();
+                foreach (byte b in hashBytes)
+                {
+                    hashStringBuilder.Append(b.ToString("x2")); // Convert to hexadecimal
+                }
+                return hashStringBuilder.ToString();
+            }
+        }
+
+        public async Task<ActionResult> EbuzzPaymentSuccess(string txtId = null)
+        {
+            //var key = "LON4M5HEY"; // Your API Key
+            //var salt = "WANNC3KTX"; // Your API Keysalt
+
+            var key = "ME14ZU401V"; // Your API Key
+            var salt = "XJ500ZMY3F"; // Your API Keysalt
+            PaymentResponse paymentResponse = new PaymentResponse();
+
+            string hash = GenerateHash(key, txtId ?? "", salt); // Generate hash
+
+            // API Request to Easebuzz
+            using (var client = new HttpClient())
+            {
+                var request = new HttpRequestMessage
+                {
+                    Method = System.Net.Http.HttpMethod.Post,
+                    //RequestUri = new Uri("https://testdashboard.easebuzz.in/transaction/v2.1/retrieve"),
+                    RequestUri = new Uri("https://dashboard.easebuzz.in/transaction/v2.1/retrieve"),
+                    Headers =
+            {
+                { "Accept", "application/json" }
+            },
+                    Content = new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                { "txnid", txtId ?? string.Empty },  // Ensure non-null value
+                { "key", key },
+                { "hash", hash }
+            })
+                };
+
+                using (var response = await client.SendAsync(request))
+                {
+                    response.EnsureSuccessStatusCode();
+                    string apiResponse = await response.Content.ReadAsStringAsync();
+                    
+                    paymentResponse = JsonConvert.DeserializeObject<PaymentResponse>(apiResponse);
+
+                    // Optionally, you can pass the response to the view
+                    ViewBag.ApiResponse = apiResponse;
+                }
+            }
+
+            return View(paymentResponse);
+        }
+
+
+        public async Task<ActionResult> EbuzzPaymentFailure(string txtId=null)
+        {
+            //var key = "LON4M5HEY"; // Your API Key
+            //var salt = "WANNC3KTX"; // Your API Keysalt
+
+            var key = "ME14ZU401V"; // Your API Key
+            var salt = "XJ500ZMY3F"; // Your API Keysalt
+            PaymentResponse paymentResponse = new PaymentResponse();
+
+            string hash = GenerateHash(key, txtId ?? "", salt); // Generate hash
+
+            // API Request to Easebuzz
+            using (var client = new HttpClient())
+            {
+                var request = new HttpRequestMessage
+                {
+                    Method = System.Net.Http.HttpMethod.Post,
+                    // RequestUri = new Uri("https://testdashboard.easebuzz.in/transaction/v2.1/retrieve"),
+                    RequestUri = new Uri("https://dashboard.easebuzz.in/transaction/v2.1/retrieve"),
+                    Headers =
+            {
+                { "Accept", "application/json" }
+            },
+                    Content = new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                { "txnid", txtId ?? string.Empty },  // Ensure non-null value
+                { "key", key },
+                { "hash", hash }
+            })
+                };
+
+                using (var response = await client.SendAsync(request))
+                {
+                    response.EnsureSuccessStatusCode();
+                    string apiResponse = await response.Content.ReadAsStringAsync();
+
+                    paymentResponse = JsonConvert.DeserializeObject<PaymentResponse>(apiResponse);
+
+                    // Optionally, you can pass the response to the view
+                    ViewBag.ApiResponse = apiResponse;
+                }
+            }
+
+            return View(paymentResponse);
+        }
+
+        public async Task<IActionResult> About()
         {
             return View();
         }
+
+        public async Task<string> SendPaymentRequest(PaymentRequestModel requestModel)
+        {
+            using (var client = new HttpClient())
+            {
+                var parameters = new Dictionary<string, string>
+        {
+            { "key", requestModel.Key },
+            { "txnid", requestModel.TxnId },
+            { "amount", requestModel.Amount },
+            { "productinfo", requestModel.ProductInfo },
+            { "furl", "https://srredu.in/Home/EbuzzPaymentFailure?txtId="+requestModel.TxnId },
+            { "surl", "https://srredu.in/Home/EbuzzPaymentSuccess?txtId="+requestModel.TxnId },
+            //{ "furl", "https://localhost:7131/Home/EbuzzPaymentFailure?txtId="+requestModel.TxnId },
+            //{ "surl", "https://localhost:7131/Home/EbuzzPaymentSuccess?txtId="+requestModel.TxnId },
+            { "phone", requestModel.Phone },
+            { "firstname", requestModel.FirstName },
+            { "email", requestModel.Email },
+            { "udf1", requestModel.Udf1 },
+            { "udf2", requestModel.Udf2 },
+            { "udf3", requestModel.Udf3 },
+            { "udf4", requestModel.Udf4 },
+            { "udf5", requestModel.Udf5 },
+            { "udf6", requestModel.Udf6 },
+            { "udf7", requestModel.Udf7 },
+            { "udf8", requestModel.Udf8 },
+            { "udf9", requestModel.Udf9 },
+            { "udf10", requestModel.Udf10 },
+            { "hash", requestModel.Hash }
+        };
+
+                var request = new HttpRequestMessage
+                {
+                    Method = System.Net.Http.HttpMethod.Post,
+                    // RequestUri = new Uri("https://testpay.easebuzz.in/payment/initiateLink"),
+                    RequestUri = new Uri("https://pay.easebuzz.in/payment/initiateLink"),
+                    Headers = { { "Accept", "application/json" } },
+                    Content = new FormUrlEncodedContent(parameters)
+                };
+
+                using (var response = await client.SendAsync(request))
+                {
+                    response.EnsureSuccessStatusCode();
+                    var body = await response.Content.ReadAsStringAsync();
+
+                    var jsonResponse = JsonConvert.DeserializeObject<dynamic>(body);
+                    if (jsonResponse != null && jsonResponse.status == 1)
+                    {
+                        return jsonResponse.data.ToString();
+                    }
+
+                    return null;
+                }
+            }
+        }
+
         public IActionResult Refound()
         {
             return View();
@@ -117,5 +311,66 @@ namespace SrrEdu.Controllers
         {
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
+
+
+
+
+        private string GenerateHash(EbuzzPaymentRequestModel data)
+        {
+            string hashString = $"{MerchantKey}|{data.TxnId}|{data.Amount}|{data.ProductInfo}|{data.Name}|{data.Email}|{SaltKey}";
+            using (SHA512 sha512 = SHA512.Create())
+            {
+                byte[] hashBytes = sha512.ComputeHash(Encoding.UTF8.GetBytes(hashString));
+                return BitConverter.ToString(hashBytes).Replace("-", "").ToLower();
+            }
+        }
+
+        private string GetPaymentUrl(string env)
+        {
+            return env == "prod" ? "https://pay.easebuzz.in/" : "https://testpay.easebuzz.in/";
+        }
+
+
+        [HttpPost]
+        public async Task<JsonResult> EbuzzIntiatePayment(int amount, string cardnumber, string selectedgateway = null, string phone=null)
+        {
+            var trnsOrderId = "SRREDU" + DateTime.Now.ToString("yyyyMMddHHmmss");
+            var paymentRequest = new PaymentRequestModel
+            {
+                //Key = "LON4M5HEY",
+                Key = "ME14ZU401V",
+                TxnId = trnsOrderId,
+                Amount = amount.ToString(),
+                ProductInfo = "SRR EDU",
+                FirstName = selectedgateway,
+                Phone= phone,
+                Email = cardnumber,
+                Udf1 = "",
+                Udf2 = "",
+                Udf3 = "",
+                Udf4 = "",
+                Udf5 = "",
+                Udf6 = "",
+                Udf7 = "",
+                Udf8 = "",
+                Udf9 = "",
+                Udf10 = "",
+                //Salt = "WANNC3KTX"
+                Salt = "XJ500ZMY3F"
+            };
+
+            paymentRequest.Hash = GenerateHash(paymentRequest);
+            var paymentUrl = await SendPaymentRequest(paymentRequest);
+
+            if (!string.IsNullOrEmpty(paymentUrl))
+            {
+                //var kfjs = "https://testpay.easebuzz.in/pay/" + paymentUrl;
+                var kfjs = "https://pay.easebuzz.in/pay/" + paymentUrl;
+                return Json(new { Success = true, paymenturl = kfjs });
+            }
+
+            return Json(new { Success = false, Message = "Payment initiation failed" });
+        }
+
     }
 }

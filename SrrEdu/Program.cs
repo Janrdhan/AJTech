@@ -8,6 +8,7 @@ builder.Services.AddCors(options =>
          builder =>
          {
              builder.WithOrigins("https://paymanfintech.in") // Specify the allowed origin
+             //builder.WithOrigins("https://localhost:44384") // Specify the allowed origin
                     .AllowAnyHeader()
                     .AllowAnyMethod();
          });
@@ -30,6 +31,7 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();
+app.UseAuthentication();
 
 app.UseAuthorization();
 app.UseCors("AllowSpecificOrigin");
