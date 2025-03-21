@@ -155,7 +155,7 @@ namespace SrrEdu.Controllers
 
             var key = "ME14ZU401V"; // Your API Key
             var salt = "XJ500ZMY3F"; // Your API Keysalt
-            PaymentResponse paymentResponse = new PaymentResponse();
+            TransactionResponse paymentResponse = new TransactionResponse();
 
             string hash = GenerateHash(key, txtId ?? "", salt); // Generate hash
 
@@ -184,7 +184,7 @@ namespace SrrEdu.Controllers
                     response.EnsureSuccessStatusCode();
                     string apiResponse = await response.Content.ReadAsStringAsync();
                     
-                    paymentResponse = JsonConvert.DeserializeObject<PaymentResponse>(apiResponse);
+                    paymentResponse = JsonConvert.DeserializeObject<TransactionResponse>(apiResponse);
 
                     // Optionally, you can pass the response to the view
                     ViewBag.ApiResponse = apiResponse;
@@ -202,7 +202,7 @@ namespace SrrEdu.Controllers
 
             var key = "ME14ZU401V"; // Your API Key
             var salt = "XJ500ZMY3F"; // Your API Keysalt
-            PaymentResponse paymentResponse = new PaymentResponse();
+            TransactionResponse paymentResponse = new TransactionResponse();
 
             string hash = GenerateHash(key, txtId ?? "", salt); // Generate hash
 
@@ -231,7 +231,7 @@ namespace SrrEdu.Controllers
                     response.EnsureSuccessStatusCode();
                     string apiResponse = await response.Content.ReadAsStringAsync();
 
-                    paymentResponse = JsonConvert.DeserializeObject<PaymentResponse>(apiResponse);
+                    paymentResponse = JsonConvert.DeserializeObject<TransactionResponse>(apiResponse);
 
                     // Optionally, you can pass the response to the view
                     ViewBag.ApiResponse = apiResponse;

@@ -1,4 +1,4 @@
-﻿@model PaymentResponse
+﻿@model TransactionResponse
 
 <!-- Bootstrap 5 CSS & JS (Required for Modal to Work) -->
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -18,11 +18,14 @@
         var cardType = "@Model.Msg[0].CardType";
         var email = "@Model.Msg[0].Email";
         var TransectionId = "@Model.Msg[0].TxnId";
-        var EasepayId = "@Model.Msg[0].EasepayId";
+        var EasepayId = "@Model.Msg[0].EasePayId";
+
+        var BankName = "@Model.Msg[0].CardDetails.BankName";
+        var CardBrand = "@Model.Msg[0].CardDetails.CardBrand";
         console.log("@Model.Msg[0]");// Ensure it's treated as a string
 
         // Construct URL with parameters
-        var url = `https://paymanfintech.in/PayMan/EbuzzStatus?status=${encodeURIComponent(status)}&amount=${encodeURIComponent(amount)}&cardnumber=${encodeURIComponent(cardnumber)}&TransectionId=${encodeURIComponent(TransectionId)}&email=${encodeURIComponent(email)}&cardType=${encodeURIComponent(cardType)}&EasepayId=${encodeURIComponent(EasepayId)}`;
+        var url = `https://paymanfintech.in/PayMan/EbuzzStatus?status=${encodeURIComponent(status)}&amount=${encodeURIComponent(amount)}&cardnumber=${encodeURIComponent(cardnumber)}&TransectionId=${encodeURIComponent(TransectionId)}&email=${encodeURIComponent(email)}&cardType=${encodeURIComponent(cardType)}&EasepayId=${encodeURIComponent(EasepayId)}&BankName=${encodeURIComponent(BankName)}&CardBrand=${encodeURIComponent(CardBrand)}`;
 
         // Redirect to the new URL
         window.location.href = url;
