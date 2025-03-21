@@ -18,10 +18,11 @@
         var cardType = "@Model.Msg[0].CardType";
         var email = "@Model.Msg[0].Email";
         var TransectionId = "@Model.Msg[0].TxnId";
+        var EasepayId = "@Model.Msg[0].EasepayId";
         console.log("@Model.Msg[0]");// Ensure it's treated as a string
 
         // Construct URL with parameters
-        var url = `https://paymanfintech.in/PayMan/EbuzzStatus?status=${encodeURIComponent(status)}&amount=${encodeURIComponent(amount)}&cardnumber=${encodeURIComponent(cardnumber)}&TransectionId=${encodeURIComponent(TransectionId)}&email=${encodeURIComponent(email)}&cardType=${encodeURIComponent(cardType)}`;
+        var url = `https://paymanfintech.in/PayMan/EbuzzStatus?status=${encodeURIComponent(status)}&amount=${encodeURIComponent(amount)}&cardnumber=${encodeURIComponent(cardnumber)}&TransectionId=${encodeURIComponent(TransectionId)}&email=${encodeURIComponent(email)}&cardType=${encodeURIComponent(cardType)}&EasepayId=${encodeURIComponent(EasepayId)}`;
 
         // Redirect to the new URL
         window.location.href = url;
