@@ -3,16 +3,11 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddCors(options =>
- {
-     options.AddPolicy("AllowSpecificOrigin",
-         builder =>
-         {
-             builder.WithOrigins("https://paymanfintech.in") // Specify the allowed origin
-             //builder.WithOrigins("https://localhost:44384") // Specify the allowed origin
-                    .AllowAnyHeader()
-                    .AllowAnyMethod();
-         });
- });
+{
+    options.AddPolicy("AllowAll",
+        policy => policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
+});
+
 builder.Services.AddControllers();
 
 var app = builder.Build();
@@ -34,7 +29,7 @@ app.UseRouting();
 app.UseAuthentication();
 
 app.UseAuthorization();
-app.UseCors("AllowSpecificOrigin");
+app.UseCors("AllowAll");
 
 app.MapControllerRoute(
     name: "default",
