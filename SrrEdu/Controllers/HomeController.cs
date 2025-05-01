@@ -301,6 +301,61 @@ namespace SrrEdu.Controllers
             }
         }
 
+        public async Task<string> SendPaymentRequest1(PaymentRequestModel requestModel)
+        {
+            using (var client = new HttpClient())
+            {
+                var parameters = new Dictionary<string, string>
+        {
+            { "key", requestModel.Key },
+            { "txnid", requestModel.TxnId },
+            { "amount", requestModel.Amount },
+            { "productinfo", requestModel.ProductInfo },
+            { "furl", "https://srredu.in/Home/EbuzzPaymentFailure1?txtId="+requestModel.TxnId },
+            { "surl", "https://srredu.in/Home/EbuzzPaymentSuccess1?txtId="+requestModel.TxnId },
+            //{ "furl", "https://localhost:7131/Home/EbuzzPaymentFailure?txtId="+requestModel.TxnId },
+            //{ "surl", "https://localhost:7131/Home/EbuzzPaymentSuccess?txtId="+requestModel.TxnId },
+            { "phone", requestModel.Phone },
+            { "firstname", requestModel.FirstName },
+            { "email", requestModel.Email },
+            { "udf1", requestModel.Udf1 },
+            { "udf2", requestModel.Udf2 },
+            { "udf3", requestModel.Udf3 },
+            { "udf4", requestModel.Udf4 },
+            { "udf5", requestModel.Udf5 },
+            { "udf6", requestModel.Udf6 },
+            { "udf7", requestModel.Udf7 },
+            { "udf8", requestModel.Udf8 },
+            { "udf9", requestModel.Udf9 },
+            { "udf10", requestModel.Udf10 },
+            { "hash", requestModel.Hash }
+        };
+
+                var request = new HttpRequestMessage
+                {
+                    Method = System.Net.Http.HttpMethod.Post,
+                    // RequestUri = new Uri("https://testpay.easebuzz.in/payment/initiateLink"),
+                    RequestUri = new Uri("https://pay.easebuzz.in/payment/initiateLink"),
+                    Headers = { { "Accept", "application/json" } },
+                    Content = new FormUrlEncodedContent(parameters)
+                };
+
+                using (var response = await client.SendAsync(request))
+                {
+                    response.EnsureSuccessStatusCode();
+                    var body = await response.Content.ReadAsStringAsync();
+
+                    var jsonResponse = JsonConvert.DeserializeObject<dynamic>(body);
+                    if (jsonResponse != null && jsonResponse.status == 1)
+                    {
+                        return jsonResponse.data.ToString();
+                    }
+
+                    return null;
+                }
+            }
+        }
+
         public IActionResult Refound()
         {
             return View();
@@ -371,6 +426,48 @@ namespace SrrEdu.Controllers
 
             return Json(new { Success = false, Message = "Payment initiation failed" });
         }
+
+        [HttpPost]
+        public async Task<JsonResult> EbuzzIntiatePayment1(int amount, string cardnumber, string selectedgateway = null, string phone = null)
+        {
+            var trnsOrderId = "SRREDU" + DateTime.Now.ToString("yyyyMMddHHmmss");
+            var paymentRequest = new PaymentRequestModel
+            {
+                //Key = "LON4M5HEY",
+                Key = "M4Y8EY4HCZ",
+                TxnId = trnsOrderId,
+                Amount = amount.ToString(),
+                ProductInfo = "SRR EDU",
+                FirstName = selectedgateway,
+                Phone = phone,
+                Email = cardnumber,
+                Udf1 = "",
+                Udf2 = "",
+                Udf3 = "",
+                Udf4 = "",
+                Udf5 = "",
+                Udf6 = "",
+                Udf7 = "",
+                Udf8 = "",
+                Udf9 = "",
+                Udf10 = "",
+                //Salt = "WANNC3KTX"
+                Salt = "YMEII8OA63"
+            };
+
+            paymentRequest.Hash = GenerateHash(paymentRequest);
+            var paymentUrl = await SendPaymentRequest1(paymentRequest);
+
+            if (!string.IsNullOrEmpty(paymentUrl))
+            {
+                //var kfjs = "https://testpay.easebuzz.in/pay/" + paymentUrl;
+                var kfjs = "https://pay.easebuzz.in/pay/" + paymentUrl;
+                return Json(new { Success = true, paymenturl = kfjs });
+            }
+
+            return Json(new { Success = false, Message = "Payment initiation failed" });
+        }
+
 
     }
 }

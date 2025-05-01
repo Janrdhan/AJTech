@@ -1,11 +1,18 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json;
 using Org.BouncyCastle.Asn1.X509;
 using Razorpay.Api;
+using SrrEdu.Data;
 using SrrEdu.Models;
 using SrrEdu.Models.PayManApp;
+using System.IdentityModel.Tokens.Jwt;
 using System.Net.Http;
 using System.Numerics;
+using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -14,10 +21,73 @@ namespace SrrEdu.Controllers
 {
     public class PayInController : Controller
     {
+        private readonly PayManDbContext _context;
+        public PayInController(PayManDbContext context)
+        {
+            _context = context;
+        }
         public IActionResult Index()
         {
             return View();
         }
+
+        [HttpPost]
+        public async Task<IActionResult> VerifyOTP([FromBody] OTPRequest request)
+        {
+            // Find user by phone number
+            var userDetails = await _context.payManUsers
+                                            .Where(t => t.Phone == request.Phone)
+                                            .FirstOrDefaultAsync();
+
+            if (userDetails == null)
+            {
+                return NotFound(new { message = "User not found" });
+            }
+
+            // Validate OTP - Replace this with your OTP validation logic
+            if (request.Otp != userDetails.UserPin)
+            {
+                return BadRequest(new { message = "Invalid OTP" });
+            }
+
+            // Generate JWT token upon successful OTP validation
+            string token = GenerateJwtToken(request.Phone);
+
+            return Ok(new { token });
+        }
+
+        private string GenerateJwtToken(string phone)
+        {
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("paymanfintechsolutionltd_@1234567890"));
+            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
+            var token = new JwtSecurityToken(
+                issuer: "https://srredu.in",
+                audience: "https://srredu.in",
+                claims: new[]
+                {
+            new Claim(JwtRegisteredClaimNames.Sub, phone),
+            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+                },
+                expires: DateTime.UtcNow.AddMinutes(60),  // Use TimeSpan directly
+                signingCredentials: creds
+            );
+
+            return new JwtSecurityTokenHandler().WriteToken(token);
+        }
+
+
+        [HttpGet]
+        [Authorize]
+        public IActionResult ValidateToken()
+        {
+            var phoneNumber = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(phoneNumber))
+                return Unauthorized(new { isValid = false });
+
+            return Ok(new { isValid = true, phone = phoneNumber });
+        }
+
 
 
         [HttpPost]

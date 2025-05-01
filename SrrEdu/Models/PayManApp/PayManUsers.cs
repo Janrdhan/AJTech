@@ -1,0 +1,26 @@
+﻿namespace SrrEdu.Models.PayManApp
+{
+    public class PayManUsers
+    {
+        public Guid Id { get; set; }
+
+        public string? FirstName { get; set; } = null!;
+
+        public string? LastName { get; set; } = null!;
+
+        public string? Email { get; set; } = null!;
+        public string? UserPin { get; set; } = null!;
+        public bool? PinVerified { get; set; }
+
+        public string? Phone { get; set; } = null!;
+
+        public string? CustomerType { get; set; } = null!;
+
+        public string? Margin { get; set; } = null!;
+        //public DateTime? CreatedDate { get; set; }
+
+        public bool? IsActive { get; set; }
+    }
+    
+
+}
