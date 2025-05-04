@@ -4,7 +4,11 @@ using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using SrrEdu.Data;
 using SrrEdu.Models.PayManApp;
+using System.Net.Mail;
+using System.Net;
 using System.Text;
+using Org.BouncyCastle.Ocsp;
+using Org.BouncyCastle.Asn1.Cmp;
 
 namespace SrrEdu.Controllers
 {
@@ -44,12 +48,16 @@ namespace SrrEdu.Controllers
                     LastName = payManUsers.LastName,
                     Email = payManUsers.Email,
                     Margin = payManUsers.Margin,
+                    UserPin = GenerateRandomPIN(4),
                     CustomerType = payManUsers.CustomerType,
                     IsActive = payManUsers.IsActive,
                 };
 
                 _context.payManUsers.Add(newDetails);
                 await _context.SaveChangesAsync();
+
+                var body = HTMLTemp(newDetails.Phone, newDetails.UserPin);
+                SendEmail(newDetails.Email, "Welcome to Payman! Your Merchant Account is Ready", body);
 
                 return Ok(new { status = "success", message = "User added successfully" });
             }
@@ -178,6 +186,216 @@ namespace SrrEdu.Controllers
             {
                 // Log the exception and return a failure message
                 return Json(new { success = false, message = $"An error occurred: {ex.Message}" });
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SendResetPinMail([FromBody] ResetPinRequest request)
+        {
+            if (string.IsNullOrEmpty(request.Phone))
+                return BadRequest(new { status = "fail", message = "Phone number is required." });
+
+            try
+            {
+                var userDetails = await _context.payManUsers
+                                                .FirstOrDefaultAsync(t => t.Phone == request.Phone);
+
+                if (userDetails == null)
+                {
+                    return NotFound(new { status = "fail", message = "User not found." });
+                }
+
+                // Optionally generate a new PIN (if you want to reset it)
+                // userDetails.UserPin = GenerateRandomPin(4);
+                // await _context.SaveChangesAsync();
+
+                var body = HTMLTemp1();  // Corrected variable name
+                SendEmail(userDetails.Email, "Password Reset Notification - Payman Fintech", body);
+
+                return Ok(new { status = "success", message = "Reset mail sent successfully." });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { status = "fail", message = $"Error sending email: {ex.Message}" });
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ChangePin([FromBody] ChangePinRequest request)
+        {
+            if (string.IsNullOrEmpty(request.Phone) || string.IsNullOrEmpty(request.CurrentPin) || string.IsNullOrEmpty(request.NewPin))
+            {
+                return BadRequest(new { status = "fail", message = "Phone, current PIN, and new PIN are required." });
+            }
+
+            try
+            {
+                var user = await _context.payManUsers.FirstOrDefaultAsync(u => u.Phone == request.Phone);
+
+                if (user == null)
+                {
+                    return NotFound(new { status = "fail", message = "User not found." });
+                }
+
+                if (user.UserPin != request.CurrentPin)
+                {
+                    return BadRequest(new { status = "fail", message = "Current PIN is incorrect." });
+                }
+
+                // Optional: validate new PIN length or complexity
+                if (request.NewPin.Length != 4)
+                {
+                    return BadRequest(new { status = "fail", message = "PIN must be exactly 4 digits." });
+                }
+
+                user.UserPin = request.NewPin;
+                await _context.SaveChangesAsync();
+
+                return Ok(new { status = "success", message = "PIN changed successfully." });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { status = "fail", message = $"Error changing PIN: {ex.Message}" });
+            }
+        }
+
+
+
+        public static string GenerateRandomPIN(int length)
+        {
+            const string validChars = "1234567890";
+            StringBuilder result = new StringBuilder();
+            Random random = new Random();
+
+            for (int i = 0; i < length; i++)
+            {
+                result.Append(validChars[random.Next(validChars.Length)]);
+            }
+
+            return result.ToString();
+        }
+
+        public string HTMLTemp(string phoneNumber, string pin)
+        {
+            return @"<!DOCTYPE html>
+<html lang=""en"">
+<head>
+    <meta charset=""UTF-8"">
+    <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
+    <title>Merchant Onboarding Confirmation</title>
+</head>
+<body style=""font-family: Arial, sans-serif; color: #333; line-height: 1.6;"">
+
+    <div style=""max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 5px;"">
+        <h2 style=""color: #0073e6;"">Dear Merchant,</h2>
+
+        <p>Congratulations!!</p>
+
+        <p>Your Merchant Onboarding Application has been successfully submitted in Payman.</p>
+
+        <p>Use the credentials below to log in to the Payman Mobile App:</p>
+
+        <table style=""width: 100%; margin: 20px 0; border-collapse: collapse;"">
+            <tr>
+                <td style=""padding: 10px; border: 1px solid #ddd;""><strong>Phone Number:</strong></td>
+                <td style=""padding: 10px; border: 1px solid #ddd;"">" + phoneNumber + @"</td>
+            </tr>
+        </table>
+
+        <p>If you did not make this request, or need further assistance, reach out to us:</p>
+        <p>Email: <a href=""mailto:support@paymanfintech.in"" style=""color: #0073e6;"">support@paymanfintech.in</a><br>
+        Call: +91 9100748033</p>
+
+        <p style=""color: #999;"">Please do not reply to this email.</p>
+
+        <p>Thank You,<br>
+        Payman Fintech Team</p>
+    </div>
+
+</body>
+</html>";
+        }
+
+        public string HTMLTemp1()
+        {
+            return @"<!DOCTYPE html>
+<html lang=""en"">
+<head>
+    <meta charset=""UTF-8"">
+    <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
+    <title>Password Reset Notification</title>
+</head>
+<body style=""font-family: Arial, sans-serif; color: #333; line-height: 1.6;"">
+
+    <div style=""max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 5px;"">
+        <h2 style=""color: #0073e6;"">Dear Merchant,</h2>
+
+        <p>Your password has been successfully reset. You can now log in to your account using your updated credentials.</p>
+
+        <p>If you did not request this password reset or believe this email was sent in error, please contact us immediately:</p>
+        <p>
+            Email: <a href=""mailto:support@paymanfintech.in"" style=""color: #0073e6;"">support@paymanfintech.in</a><br>
+            Call: +91 9100748033
+        </p>
+
+        <p style=""color: #999;"">This is an automated email. Please do not reply to this message.</p>
+
+        <p>Thank you,<br>
+        Payman Fintech Team</p>
+    </div>
+
+</body>
+</html>";
+        }
+
+
+
+
+        public void SendEmail(string toAddress, string subject, string body)
+        {
+            MailAddress from = new MailAddress("payman111223@gmail.com", "PAYMAN");
+            List<string> toAddresses1 = new List<string>
+        {
+            toAddress
+        };
+            List<string> ccAddresses1 = new List<string>
+        {
+            "jurrajanardhan@gmail.com",
+            "ajaykusa43@gmail.com"
+        };
+
+            MailMessage message = new MailMessage
+            {
+                From = from,
+                Subject = subject,
+                Body = body,
+                IsBodyHtml = true // Set to true if your email body contains HTML
+            };
+
+            // Add multiple recipients to the To field dynamically
+            foreach (string address in toAddresses1)
+            {
+                message.To.Add(address);
+            }
+            foreach (string address in ccAddresses1)
+            {
+                message.Bcc.Add(address);
+            }
+
+            SmtpClient smtpClient = new SmtpClient("smtp.gmail.com", 587)
+            {
+                Credentials = new NetworkCredential("payman111223@gmail.com", "nolvsexhjwnoevco"),
+                EnableSsl = true
+            };
+
+            try
+            {
+                smtpClient.Send(message);
+                Console.WriteLine("Email sent successfully.");
+            }
+            catch (SmtpException ex)
+            {
+                Console.WriteLine("Error sending email: " + ex.Message);
             }
         }
 

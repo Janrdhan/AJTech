@@ -60,6 +60,202 @@ namespace SrrEdu.Migrations
                     b.ToTable("aadharDetails");
                 });
 
+            modelBuilder.Entity("SrrEdu.Models.PayManApp.PayManBeneficiaryAccounts", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AccountNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BeneId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ContactId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ContactName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EmailId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("IfscCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("MobileNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TxnType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("UserPhone")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("VerficationFlag")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("VerificationComm")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("payManBeneficiaryAccounts");
+                });
+
+            modelBuilder.Entity("SrrEdu.Models.PayManApp.PayManGateways", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("GatewayName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("PayInComm")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("PayOutComm")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("PaymanComm")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("payManGateways");
+                });
+
+            modelBuilder.Entity("SrrEdu.Models.PayManApp.PayManPayIn", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("BankName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CardBrand")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CardNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EaseCardNum")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EasePayId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Gateway")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("IsCorporate")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("PayInCommission")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("PaymanCommission")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool?>("Status")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("TxnId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("UserPhone")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("payManPayIns");
+                });
+
+            modelBuilder.Entity("SrrEdu.Models.PayManApp.PayManPayOut", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AccountHolderName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("AccountNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("BeneId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("IfscCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PayOutId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PayOutType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("PayoutCommission")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("RefId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("Status")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("TxnType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("UserPhone")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("payManPayOuts");
+                });
+
             modelBuilder.Entity("SrrEdu.Models.PayManApp.PayManUsers", b =>
                 {
                     b.Property<Guid>("Id")

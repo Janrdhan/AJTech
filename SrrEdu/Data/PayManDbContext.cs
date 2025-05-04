@@ -12,5 +12,9 @@ namespace SrrEdu.Data
         public DbSet<PayManUsers> payManUsers { get; set; }
         public DbSet<AadharDetails> aadharDetails { get; set; }
         public DbSet<UserDocuments> userDocuments { get; set; }
+        public DbSet<PayManPayIn> payManPayIns { get; set; }
+        public DbSet<PayManGateways> payManGateways { get; set; }
+        public DbSet<PayManPayOut> payManPayOuts { get; set; }
+        public DbSet<PayManBeneficiaryAccounts> payManBeneficiaryAccounts { get; set; }
     }
 }

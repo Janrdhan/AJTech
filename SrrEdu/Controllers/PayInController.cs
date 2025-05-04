@@ -264,9 +264,13 @@ namespace SrrEdu.Controllers
         }
 
 
-        [HttpGet]
-        public async Task<IActionResult> InitiatePayment()
+        [HttpPost]
+        public async Task<IActionResult> InitiatePayment([FromBody] EasebuzzPayment easebuzzPayment)
         {
+            var userDetails = await _context.payManUsers
+                                          .Where(t => t.Phone == easebuzzPayment.Phone)
+                                          .FirstOrDefaultAsync();
+
             var trnsOrderId = "SRREDU" + DateTime.Now.ToString("yyyyMMddHHmmss");
             PaymentReq paymentRequest = new PaymentReq();
             var requestModel = new PaymentRequestModel
@@ -274,11 +278,11 @@ namespace SrrEdu.Controllers
                 Key = "LON4M5HEY",
                 //Key = "ME14ZU401V",
                 TxnId = trnsOrderId,
-                Amount = "10",
+                Amount = easebuzzPayment.Amount,
                 ProductInfo = "SRR EDU",
-                FirstName = "Jurra",
-                Phone = "9849800697",
-                Email = "jurrajanardhan@gmail.com",
+                FirstName = userDetails.FirstName,
+                Phone = userDetails.Phone,
+                Email = userDetails.Email,
                 Udf1 = "",
                 Udf2 = "",
                 Udf3 = "",
@@ -344,50 +348,97 @@ namespace SrrEdu.Controllers
             }
         }
 
-        [HttpPost]
-        public async Task<IActionResult> VerifyPayment([FromBody] VerifyPaymentRequest request)
+        [HttpGet]
+        public async Task<IActionResult> VerifyPayment()
         {
+            EasebuzzVerifyPaymentRequest request = new EasebuzzVerifyPaymentRequest();
+            request.Txnid = "SRREDU20250502201735";
+            request.CardNumber = "4111111111111111";
+            request.Phone = "9849800697";
+            request.Amount = 100;
+            request.Gateway = "Easebuzz";
 
-            var key = "LON4M5HEY"; // Your API Key
-            var salt = "WANNC3KTX"; // Your API Keysalt
 
-            //var key = "ME14ZU401V"; // Your API Key
-            //var salt = "XJ500ZMY3F"; // Your API Keysalt
-            TransactionResponse paymentResponse = new TransactionResponse();
 
-            string hash = GenerateHash(key, request.txnid ?? "", salt); // Generate hash
+            if (request == null)
+                return BadRequest("Invalid request.");
 
-            // API Request to Easebuzz
-            using (var client = new HttpClient())
+            var userDetails = await _context.payManUsers
+                                            .FirstOrDefaultAsync(t => t.Phone == request.Phone);
+            var easebuzzGateway = await _context.payManGateways.FirstOrDefaultAsync(t => t.GatewayName == "Easebuzz");
+
+            if (userDetails == null)
+                return NotFound("User not found.");
+
+            var key = "LON4M5HEY"; // Use _configuration["Easebuzz:Key"]
+            var salt = "WANNC3KTX"; // Use _configuration["Easebuzz:Salt"]
+            string hash = GenerateHash(key, request.Txnid ?? "", salt);
+
+            using var client = new HttpClient();
+            var httpRequest = new HttpRequestMessage
             {
-                var request1 = new HttpRequestMessage
+                Method = System.Net.Http.HttpMethod.Post,
+                RequestUri = new Uri("https://testdashboard.easebuzz.in/transaction/v2.1/retrieve"),
+                Headers = { { "Accept", "application/json" } },
+                Content = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            { "txnid", request.Txnid ?? string.Empty },
+            { "key", key },
+            { "hash", hash }
+        })
+            };
+
+            using var response = await client.SendAsync(httpRequest);
+            if (!response.IsSuccessStatusCode)
+                return BadRequest("Payment verification failed from Easebuzz.");
+
+            string apiResponse = await response.Content.ReadAsStringAsync();
+            var paymentResponse = JsonConvert.DeserializeObject<TransactionResponse>(apiResponse);
+
+            if (paymentResponse?.Msg == null || !paymentResponse.Msg.Any())
+                return BadRequest("Invalid response from Easebuzz.");
+
+            var msg = paymentResponse.Msg[0];
+
+            var existing = await _context.payManPayIns.FirstOrDefaultAsync(t => t.EasePayId == msg.EasePayId);
+            if (existing == null)
+            {
+                var istTime = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("India Standard Time"));
+
+                decimal amount = Convert.ToDecimal(msg.Amount);
+                decimal margin = Convert.ToDecimal(userDetails.Margin ?? "0");
+                //decimal margin = Convert.ToDecimal(easebuzzGateway.PaymanComm ?? "0");
+
+                var payIn = new PayManPayIn
                 {
-                    Method = System.Net.Http.HttpMethod.Post,
-                    //RequestUri = new Uri("https://testdashboard.easebuzz.in/transaction/v2.1/retrieve"),
-                    RequestUri = new Uri("https://dashboard.easebuzz.in/transaction/v2.1/retrieve"),
-                    Headers =
-            {
-                { "Accept", "application/json" }
-            },
-                    Content = new FormUrlEncodedContent(new Dictionary<string, string>
-            {
-                { "txnid", request.txnid ?? string.Empty },  // Ensure non-null value
-                { "key", key },
-                { "hash", hash }
-            })
+                    UserId = userDetails.Id,
+                    UserPhone = request.Phone,
+                    TxnId = msg.TxnId,
+                    EasePayId = msg.EasePayId,
+                    Email = msg.Email,
+                    CardNumber = request.CardNumber,
+                    EaseCardNum = msg.CardNum,
+                    Amount = Convert.ToDecimal(msg.Amount),
+                    Gateway = request.Gateway,
+                    BankName = msg.CardDetails?.BankName,
+                    CardBrand = msg.CardDetails?.CardBrand,
+                    IsCorporate = msg.CardDetails?.IsCorporate,
+                    PayInCommission = amount * margin / 100,
+                    PaymanCommission = amount * easebuzzGateway.PaymanComm / 100,
+                    Created = istTime,
+                    Status = paymentResponse.Status
                 };
 
-                using (var response = await client.SendAsync(request1))
-                {
-                    response.EnsureSuccessStatusCode();
-                    string apiResponse = await response.Content.ReadAsStringAsync();
-
-                    paymentResponse = JsonConvert.DeserializeObject<TransactionResponse>(apiResponse);
-
-                    return response.IsSuccessStatusCode ? Ok(await response.Content.ReadAsStringAsync()) : BadRequest("Payment verification failed.");
-                }
+                _context.payManPayIns.Add(payIn);
+                await _context.SaveChangesAsync();
             }
 
+            return Ok(new
+            {
+                status = "success",
+                message = "Payment verified.",
+                data = paymentResponse
+            });
         }
 
         [HttpPost]
@@ -425,6 +476,53 @@ namespace SrrEdu.Controllers
                 }
                 return hashStringBuilder.ToString();
             }
+        }
+
+
+        public async Task<ActionResult> EbuzzPaymentSuccess(string txtId = null)
+        {
+            var key = "LON4M5HEY"; // Your API Key
+            var salt = "WANNC3KTX"; // Your API Keysalt
+
+            //var key = "ME14ZU401V"; // Your API Key
+            //var salt = "XJ500ZMY3F"; // Your API Keysalt
+            TransactionResponse paymentResponse = new TransactionResponse();
+
+            string hash = GenerateHash(key, txtId ?? "", salt); // Generate hash
+
+            // API Request to Easebuzz
+            using (var client = new HttpClient())
+            {
+                var request = new HttpRequestMessage
+                {
+                    Method = System.Net.Http.HttpMethod.Post,
+                    //RequestUri = new Uri("https://testdashboard.easebuzz.in/transaction/v2.1/retrieve"),
+                    RequestUri = new Uri("https://dashboard.easebuzz.in/transaction/v2.1/retrieve"),
+                    Headers =
+            {
+                { "Accept", "application/json" }
+            },
+                    Content = new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                { "txnid", txtId ?? string.Empty },  // Ensure non-null value
+                { "key", key },
+                { "hash", hash }
+            })
+                };
+
+                using (var response = await client.SendAsync(request))
+                {
+                    response.EnsureSuccessStatusCode();
+                    string apiResponse = await response.Content.ReadAsStringAsync();
+
+                    paymentResponse = JsonConvert.DeserializeObject<TransactionResponse>(apiResponse);
+
+                    // Optionally, you can pass the response to the view
+                    ViewBag.ApiResponse = apiResponse;
+                }
+            }
+
+            return View(paymentResponse);
         }
     }
 }
