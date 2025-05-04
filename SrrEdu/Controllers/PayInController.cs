@@ -130,8 +130,8 @@ namespace SrrEdu.Controllers
 
             if (!string.IsNullOrEmpty(paymentUrl))
             {
-                var kfjs = "https://testpay.easebuzz.in/pay/" + paymentUrl;
-                //var kfjs = "https://pay.easebuzz.in/pay/" + paymentUrl;
+                //var kfjs = "https://testpay.easebuzz.in/pay/" + paymentUrl;
+                var kfjs = "https://pay.easebuzz.in/pay/" + paymentUrl;
                 return Json(new { Success = true, paymenturl = kfjs });
             }
 
@@ -275,8 +275,8 @@ namespace SrrEdu.Controllers
             PaymentReq paymentRequest = new PaymentReq();
             var requestModel = new PaymentRequestModel
             {
-                Key = "LON4M5HEY",
-                //Key = "ME14ZU401V",
+               // Key = "LON4M5HEY",
+                Key = "ME14ZU401V",
                 TxnId = trnsOrderId,
                 Amount = easebuzzPayment.Amount,
                 ProductInfo = "SRR EDU",
@@ -293,8 +293,8 @@ namespace SrrEdu.Controllers
                 Udf8 = "",
                 Udf9 = "",
                 Udf10 = "",
-                Salt = "WANNC3KTX"
-                //Salt = "XJ500ZMY3F"
+                //Salt = "WANNC3KTX"
+                Salt = "XJ500ZMY3F"
             };
 
             paymentRequest.Hash = GenerateHash(requestModel);
@@ -331,8 +331,8 @@ namespace SrrEdu.Controllers
                 var request = new HttpRequestMessage
                 {
                     Method = System.Net.Http.HttpMethod.Post,
-                    RequestUri = new Uri("https://testpay.easebuzz.in/payment/initiateLink"),
-                    // RequestUri = new Uri("https://pay.easebuzz.in/payment/initiateLink"),
+                    //RequestUri = new Uri("https://testpay.easebuzz.in/payment/initiateLink"),
+                     RequestUri = new Uri("https://pay.easebuzz.in/payment/initiateLink"),
                     Headers = { { "Accept", "application/json" } },
                     Content = new FormUrlEncodedContent(parameters)
                 };
@@ -348,17 +348,15 @@ namespace SrrEdu.Controllers
             }
         }
 
-        [HttpGet]
-        public async Task<IActionResult> VerifyPayment()
+        [HttpPost]
+        public async Task<IActionResult> VerifyPayment([FromBody] EasebuzzVerifyPaymentRequest request)
         {
-            EasebuzzVerifyPaymentRequest request = new EasebuzzVerifyPaymentRequest();
-            request.Txnid = "SRREDU20250502201735";
-            request.CardNumber = "4111111111111111";
-            request.Phone = "9849800697";
-            request.Amount = 100;
-            request.Gateway = "Easebuzz";
-
-
+            //EasebuzzVerifyPaymentRequest request = new EasebuzzVerifyPaymentRequest();
+            //request.Txnid = "SRREDU20250504165628";
+            //request.Phone = "9652724937";
+            //request.CardNumber = "123";
+            //request.Amount = 100;
+            //request.Gateway = "Easebuzz";
 
             if (request == null)
                 return BadRequest("Invalid request.");
@@ -370,15 +368,17 @@ namespace SrrEdu.Controllers
             if (userDetails == null)
                 return NotFound("User not found.");
 
-            var key = "LON4M5HEY"; // Use _configuration["Easebuzz:Key"]
-            var salt = "WANNC3KTX"; // Use _configuration["Easebuzz:Salt"]
+            //var key = "LON4M5HEY"; // Use _configuration["Easebuzz:Key"]
+            //var salt = "WANNC3KTX"; // Use _configuration["Easebuzz:Salt"]
+            var key = "ME14ZU401V"; // Your API Key
+            var salt = "XJ500ZMY3F"; // Your API Keysalt
             string hash = GenerateHash(key, request.Txnid ?? "", salt);
 
             using var client = new HttpClient();
             var httpRequest = new HttpRequestMessage
             {
                 Method = System.Net.Http.HttpMethod.Post,
-                RequestUri = new Uri("https://testdashboard.easebuzz.in/transaction/v2.1/retrieve"),
+                RequestUri = new Uri("https://dashboard.easebuzz.in/transaction/v2.1/retrieve"),
                 Headers = { { "Accept", "application/json" } },
                 Content = new FormUrlEncodedContent(new Dictionary<string, string>
         {
@@ -430,7 +430,23 @@ namespace SrrEdu.Controllers
                 };
 
                 _context.payManPayIns.Add(payIn);
+                
+
+                var payInHistory = new PayManHistory
+                {
+                    UserId = userDetails.Id,
+                    UserPhone = request.Phone,
+                    TxnId = msg.EasePayId,
+                    Amount = Convert.ToDecimal(msg.Amount),
+                    CardNumber = request.CardNumber,
+                    Mode = "PayIn",
+                    Status = paymentResponse.Status,
+                    Created = istTime
+                };
+                _context.payManHistories.Add(payInHistory);
+
                 await _context.SaveChangesAsync();
+
             }
 
             return Ok(new

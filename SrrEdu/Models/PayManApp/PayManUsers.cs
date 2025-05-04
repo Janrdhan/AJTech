@@ -20,6 +20,8 @@
         //public DateTime? CreatedDate { get; set; }
 
         public bool? IsActive { get; set; }
+        public bool? IsAadherVerified { get; set; }
+        public bool? IsAdmin { get; set; }
     }
     
 
