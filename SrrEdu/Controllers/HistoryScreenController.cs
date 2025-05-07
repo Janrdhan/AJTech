@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using SrrEdu.Data;
+using SrrEdu.Models;
 using SrrEdu.Models.PayManApp;
 
 namespace SrrEdu.Controllers
@@ -67,25 +69,57 @@ namespace SrrEdu.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetTransactionDetails(string id, string mode)
+        public async Task<IActionResult> GetTransactionDetails(string txnId, string mode)
         {
-            // Simulate async behavior
-            await Task.Delay(100);
+            if (string.IsNullOrEmpty(txnId) || string.IsNullOrEmpty(mode))
+                return BadRequest(new { message = "TxnId and Mode are required" });
 
-            // Dummy transaction object
-            var transaction = new
+            object transaction = null;
+
+            if (mode == "PayIn")
             {
-                Id = id,
-                TransactionId = "TXN123456789",
-                Amount = 1250.00m,
-                Account = "XXXX-XXXX-1234",
-                UTR = "UTR12345678",
-                ReceiverName = "John Doe",
-                VPA = "john@upi",
-                Date = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
-                Type = mode, // use 'PayIn', 'PayOut', etc. from query param
-                Status = "Success"
-            };
+                var payIn = await _context.payManPayIns.FirstOrDefaultAsync(t => t.EasePayId == txnId);
+                if (payIn == null) return NotFound(new { message = "Transaction not found" });
+
+                transaction = new TransactionResponseApp
+                {
+                    Id = payIn.Id,
+                    TransactionId = payIn.TxnId,
+                    Amount = payIn.Amount,
+                    Account = payIn.EaseCardNum,
+                    UTR = payIn.EaseCardNum, // Replace with actual UTR if different
+                    ReceiverName = "John Doe", // Replace with actual receiver if needed
+                    Phone = payIn.UserPhone,
+                    VPA = payIn.Email,
+                    Date = payIn.Created,
+                    Type = mode,
+                    Status = "Success"
+                };
+            }
+            else if (mode == "PayOut")
+            {
+                var payOut = await _context.payManPayOuts.FirstOrDefaultAsync(t => t.RefId == txnId);
+                if (payOut == null) return NotFound(new { message = "Transaction not found" });
+
+                transaction = new TransactionResponseApp
+                {
+                    Id = payOut.Id,
+                    TransactionId = payOut.RefId,
+                    Amount = payOut.Amount,
+                    Account = payOut.AccountNo,
+                    UTR = payOut.RefId,
+                    ReceiverName = payOut.AccountHolderName,
+                    Phone = payOut.UserPhone,
+                    VPA = payOut.Email,
+                    Date = payOut.DateTime,
+                    Type = mode,
+                    Status = "Success"
+                };
+            }
+            else
+            {
+                return BadRequest(new { message = "Unsupported transaction mode" });
+            }
 
             return Ok(transaction);
         }

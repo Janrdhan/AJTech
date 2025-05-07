@@ -194,6 +194,52 @@ namespace SrrEdu.Controllers
             return View(paymentResponse);
         }
 
+        public async Task<ActionResult> EbuzzPaymentSuccess1(string txtId = null)
+        {
+            //var key = "LON4M5HEY"; // Your API Key
+            //var salt = "WANNC3KTX"; // Your API Keysalt
+
+            var key = "M4Y8EY4HCZ"; // Your API Key
+            var salt = "YMEII8OA63"; // Your API Keysalt
+            TransactionResponse paymentResponse = new TransactionResponse();
+
+            string hash = GenerateHash(key, txtId ?? "", salt); // Generate hash
+
+            // API Request to Easebuzz
+            using (var client = new HttpClient())
+            {
+                var request = new HttpRequestMessage
+                {
+                    Method = System.Net.Http.HttpMethod.Post,
+                    //RequestUri = new Uri("https://testdashboard.easebuzz.in/transaction/v2.1/retrieve"),
+                    RequestUri = new Uri("https://dashboard.easebuzz.in/transaction/v2.1/retrieve"),
+                    Headers =
+            {
+                { "Accept", "application/json" }
+            },
+                    Content = new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                { "txnid", txtId ?? string.Empty },  // Ensure non-null value
+                { "key", key },
+                { "hash", hash }
+            })
+                };
+
+                using (var response = await client.SendAsync(request))
+                {
+                    response.EnsureSuccessStatusCode();
+                    string apiResponse = await response.Content.ReadAsStringAsync();
+
+                    paymentResponse = JsonConvert.DeserializeObject<TransactionResponse>(apiResponse);
+
+                    // Optionally, you can pass the response to the view
+                    ViewBag.ApiResponse = apiResponse;
+                }
+            }
+
+            return View(paymentResponse);
+        }
+
 
         public async Task<ActionResult> EbuzzPaymentFailure(string txtId=null)
         {
@@ -202,6 +248,52 @@ namespace SrrEdu.Controllers
 
             var key = "ME14ZU401V"; // Your API Key
             var salt = "XJ500ZMY3F"; // Your API Keysalt
+            TransactionResponse paymentResponse = new TransactionResponse();
+
+            string hash = GenerateHash(key, txtId ?? "", salt); // Generate hash
+
+            // API Request to Easebuzz
+            using (var client = new HttpClient())
+            {
+                var request = new HttpRequestMessage
+                {
+                    Method = System.Net.Http.HttpMethod.Post,
+                    // RequestUri = new Uri("https://testdashboard.easebuzz.in/transaction/v2.1/retrieve"),
+                    RequestUri = new Uri("https://dashboard.easebuzz.in/transaction/v2.1/retrieve"),
+                    Headers =
+            {
+                { "Accept", "application/json" }
+            },
+                    Content = new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                { "txnid", txtId ?? string.Empty },  // Ensure non-null value
+                { "key", key },
+                { "hash", hash }
+            })
+                };
+
+                using (var response = await client.SendAsync(request))
+                {
+                    response.EnsureSuccessStatusCode();
+                    string apiResponse = await response.Content.ReadAsStringAsync();
+
+                    paymentResponse = JsonConvert.DeserializeObject<TransactionResponse>(apiResponse);
+
+                    // Optionally, you can pass the response to the view
+                    ViewBag.ApiResponse = apiResponse;
+                }
+            }
+
+            return View(paymentResponse);
+        }
+
+        public async Task<ActionResult> EbuzzPaymentFailure1(string txtId = null)
+        {
+            //var key = "LON4M5HEY"; // Your API Key
+            //var salt = "WANNC3KTX"; // Your API Keysalt
+
+            var key = "M4Y8EY4HCZ"; // Your API Key
+            var salt = "YMEII8OA63"; // Your API Keysalt
             TransactionResponse paymentResponse = new TransactionResponse();
 
             string hash = GenerateHash(key, txtId ?? "", salt); // Generate hash

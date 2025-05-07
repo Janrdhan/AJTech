@@ -321,11 +321,17 @@ namespace SrrEdu.Migrations
                     b.Property<string>("Margin")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("OtpGeneratedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Phone")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool?>("PinVerified")
                         .HasColumnType("bit");
+
+                    b.Property<string>("ResetOtp")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UserPin")
                         .HasColumnType("nvarchar(max)");

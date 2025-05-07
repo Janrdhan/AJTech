@@ -22,6 +22,8 @@
         public bool? IsActive { get; set; }
         public bool? IsAadherVerified { get; set; }
         public bool? IsAdmin { get; set; }
+        public string? ResetOtp { get; set; }
+        public DateTime? OtpGeneratedAt { get; set; }
     }
     
 

@@ -206,10 +206,12 @@ namespace SrrEdu.Controllers
                 }
 
                 // Optionally generate a new PIN (if you want to reset it)
-                // userDetails.UserPin = GenerateRandomPin(4);
-                // await _context.SaveChangesAsync();
+                 userDetails.UserPin  = null;
+                userDetails.ResetOtp = GenerateRandomPIN(6);
+                userDetails.OtpGeneratedAt = DateTime.UtcNow;
+                 await _context.SaveChangesAsync();
 
-                var body = HTMLTemp1();  // Corrected variable name
+                var body = HTMLTemp1(userDetails.ResetOtp);  // Corrected variable name
                 SendEmail(userDetails.Email, "Password Reset Notification - Payman Fintech", body);
 
                 return Ok(new { status = "success", message = "Reset mail sent successfully." });
@@ -259,7 +261,39 @@ namespace SrrEdu.Controllers
             }
         }
 
+        [HttpPost]
+        public async Task<IActionResult> VerifyResetPinOTP([FromBody] VerifyOtpRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(request.Phone) || string.IsNullOrWhiteSpace(request.Otp))
+            {
+                return BadRequest(new { status = "fail", message = "Phone and OTP are required." });
+            }
 
+            var userDetails = await _context.payManUsers
+                                                .FirstOrDefaultAsync(t => t.Phone == request.Phone);
+            if (userDetails == null)
+            {
+                return NotFound(new { status = "fail", message = "User not found." });
+            }
+
+            // Optional: Check OTP expiration (e.g., valid for 5 mins)
+            if (userDetails.OtpGeneratedAt.HasValue && (DateTime.UtcNow - userDetails.OtpGeneratedAt.Value).TotalMinutes > 5)
+            {
+                return BadRequest(new { status = "fail", message = "OTP has expired." });
+            }
+
+            if (userDetails.ResetOtp == request.Otp)
+            {
+                // Invalidate OTP after verification
+                userDetails.ResetOtp = null;
+                userDetails.OtpGeneratedAt = null;
+                _context.SaveChanges();
+
+                return Ok(new { status = "success", message = "OTP verified successfully." });
+            }
+
+            return BadRequest(new { status = "fail", message = "Invalid OTP." });
+        }
 
         public static string GenerateRandomPIN(int length)
         {
@@ -316,23 +350,31 @@ namespace SrrEdu.Controllers
 </html>";
         }
 
-        public string HTMLTemp1()
+        public string HTMLTemp1(string otp)
         {
-            return @"<!DOCTYPE html>
+            return $@"<!DOCTYPE html>
 <html lang=""en"">
 <head>
     <meta charset=""UTF-8"">
     <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
-    <title>Password Reset Notification</title>
+    <title>Password Reset OTP</title>
 </head>
 <body style=""font-family: Arial, sans-serif; color: #333; line-height: 1.6;"">
 
     <div style=""max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 5px;"">
         <h2 style=""color: #0073e6;"">Dear Merchant,</h2>
 
-        <p>Your password has been successfully reset. You can now log in to your account using your updated credentials.</p>
+        <p>You have requested to reset your PIN. Please use the following 6-digit OTP to proceed:</p>
 
-        <p>If you did not request this password reset or believe this email was sent in error, please contact us immediately:</p>
+        <div style=""text-align: center; margin: 20px 0;"">
+            <span style=""display: inline-block; font-size: 24px; font-weight: bold; letter-spacing: 6px; color: #0073e6;"">
+                {otp}
+            </span>
+        </div>
+
+        <p>This OTP is valid for the next 5 minutes. Do not share it with anyone.</p>
+
+        <p>If you did not request this action, please contact us immediately:</p>
         <p>
             Email: <a href=""mailto:support@paymanfintech.in"" style=""color: #0073e6;"">support@paymanfintech.in</a><br>
             Call: +91 9100748033
@@ -347,8 +389,6 @@ namespace SrrEdu.Controllers
 </body>
 </html>";
         }
-
-
 
 
         public void SendEmail(string toAddress, string subject, string body)
@@ -397,6 +437,33 @@ namespace SrrEdu.Controllers
             {
                 Console.WriteLine("Error sending email: " + ex.Message);
             }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> GetUserDetails([FromBody] ResetPinRequest request)
+        {
+            var userDetails = await _context.payManUsers
+                                            .FirstOrDefaultAsync(t => t.Phone == request.Phone);
+
+            if (userDetails != null)
+            {
+                var aadharDetails = await _context.aadharDetails
+                                                  .FirstOrDefaultAsync(t => t.Phone == request.Phone);
+
+                if (aadharDetails != null)
+                {
+                    var user = new PersonalDetails
+                    {
+                        Name = userDetails.FirstName,
+                        Phone = userDetails.Phone,
+                        Email = userDetails.Email,
+                        Address = aadharDetails.Address
+                    };
+                    return Ok(user);
+                }
+            }
+
+            return NotFound(new { message = "User not found" });
         }
 
 
