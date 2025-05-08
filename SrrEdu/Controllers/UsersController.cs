@@ -51,6 +51,9 @@ namespace SrrEdu.Controllers
                     UserPin = GenerateRandomPIN(4),
                     CustomerType = payManUsers.CustomerType,
                     IsActive = payManUsers.IsActive,
+                    PayIn = payManUsers.PayIn,
+                    PayOut = payManUsers.PayOut,
+                    CCBill = payManUsers.CCBill,
                 };
 
                 _context.payManUsers.Add(newDetails);
@@ -457,13 +460,66 @@ namespace SrrEdu.Controllers
                         Name = userDetails.FirstName,
                         Phone = userDetails.Phone,
                         Email = userDetails.Email,
-                        Address = aadharDetails.Address
+                        Address = aadharDetails.Address,
+                        isAdmin = userDetails.IsAdmin == true ? true : false,
+                        CustomerType = userDetails.CustomerType
                     };
                     return Ok(user);
                 }
             }
 
             return NotFound(new { message = "User not found" });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAllUsers()
+        {
+            var users = await _context.payManUsers
+                .Select(u => new
+                {
+                    u.Id,
+                    u.FirstName,
+                    u.LastName,
+                    u.Phone,
+                    u.Email,
+                    u.IsAdmin,
+                    u.IsAadherVerified,
+                    u.Margin,
+                    u.CustomerType,
+                    u.IsActive,
+                    u.PayOut,
+                    u.PayIn,
+                    u.CCBill
+                })
+                .ToListAsync();
+
+            return Ok(new
+            {
+                success = true,
+                users = users
+            });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> UpdateUser([FromBody] UpdateUserRequest request)
+        {
+            if (request == null)
+            {
+                return BadRequest(new { status = "error", message = "Invalid data" });
+            }
+
+            var result = await _context.payManUsers.FirstOrDefaultAsync(t => t.Id == request.Id);
+            _context.payManUsers.Update(result);
+            _context.SaveChangesAsync();
+
+            if ((bool)result.IsActive)
+            {
+                return Ok(new { status = "success", message = "User updated successfully" });
+            }
+            else
+            {
+                return BadRequest(new { status = "error", message = "" });
+            }
         }
 
 

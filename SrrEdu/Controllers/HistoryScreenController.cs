@@ -98,7 +98,7 @@ namespace SrrEdu.Controllers
             }
             else if (mode == "PayOut")
             {
-                var payOut = await _context.payManPayOuts.FirstOrDefaultAsync(t => t.RefId == txnId);
+                var payOut = await _context.payManPayOuts.FirstOrDefaultAsync(t => t.PayOutId == txnId);
                 if (payOut == null) return NotFound(new { message = "Transaction not found" });
 
                 transaction = new TransactionResponseApp

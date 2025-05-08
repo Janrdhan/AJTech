@@ -24,6 +24,9 @@
         public bool? IsAdmin { get; set; }
         public string? ResetOtp { get; set; }
         public DateTime? OtpGeneratedAt { get; set; }
+        public bool? PayIn {  get; set; }
+        public bool? PayOut { get; set; }
+        public bool? CCBill {  get; set; }
     }
     
 

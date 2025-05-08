@@ -297,6 +297,9 @@ namespace SrrEdu.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<bool?>("CCBill")
+                        .HasColumnType("bit");
+
                     b.Property<string>("CustomerType")
                         .HasColumnType("nvarchar(max)");
 
@@ -323,6 +326,12 @@ namespace SrrEdu.Migrations
 
                     b.Property<DateTime?>("OtpGeneratedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<bool?>("PayIn")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("PayOut")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Phone")
                         .HasColumnType("nvarchar(max)");
