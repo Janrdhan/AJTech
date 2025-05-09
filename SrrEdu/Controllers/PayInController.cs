@@ -540,5 +540,69 @@ namespace SrrEdu.Controllers
 
             return View(paymentResponse);
         }
+
+        [HttpPost]
+        public IActionResult GetPayInHistory([FromBody] PayInHistoryRequest request)
+        {
+            if (string.IsNullOrEmpty(request.Phone))
+                return BadRequest(new { success = false, message = "Phone number is required" });
+
+            if (request.StartDate == null || request.EndDate == null)
+                return BadRequest(new { success = false, message = "Start and End dates are required" });
+
+            var transactions = _context.payManPayIns
+                .Where(t =>
+                    t.UserPhone == request.Phone &&
+                    t.Created >= request.StartDate &&
+                    t.Created <= request.EndDate).OrderByDescending(t => t.Created)
+                .Select(t => new
+                {
+                    t.Amount,
+                    t.EasePayId,
+                    t.CardNumber,
+                    t.UserPhone,
+                    t.Email,
+                    t.PayInCommission,
+                    CreatedDate = t.Created.HasValue ? t.Created.Value.ToString("yyyy-MM-ddTHH:mm:ssZ") : "NA",
+                    t.Status
+                })
+                .ToList();
+
+            return Ok(new { success = true, data = transactions });
+        }
+
+
+        [HttpPost]
+        public IActionResult GetPayOutHistory([FromBody] PayOutHistoryRequest request)
+        {
+            if (string.IsNullOrEmpty(request.Phone))
+                return BadRequest(new { success = false, message = "Phone number is required" });
+
+            if (request.StartDate == null || request.EndDate == null)
+                return BadRequest(new { success = false, message = "Start and End dates are required" });
+
+            var transactions = _context.payManPayOuts
+                .Where(t =>
+                    t.UserPhone == request.Phone &&
+                    t.DateTime >= request.StartDate &&
+                    t.DateTime <= request.EndDate).OrderByDescending(t => t.DateTime)
+                .Select(t => new
+                {
+                    t.Amount,
+                    t.RefId,
+                    t.AccountNo,
+                    t.UserPhone,
+                    t.Email,
+                    t.AccountHolderName,
+                    t.IfscCode,
+                    t.PayoutCommission,
+                    CreatedDate = t.DateTime.HasValue ? t.DateTime.Value.ToString("yyyy-MM-ddTHH:mm:ssZ") : "NA",
+                    t.Status
+                })
+                .ToList();
+
+            return Ok(new { success = true, data = transactions });
+        }
+
     }
 }
