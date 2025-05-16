@@ -22,7 +22,7 @@ namespace SrrEdu.Controllers
         [HttpGet]
         public IActionResult GetTransactions([FromQuery] string phone)
         {
-            var transactions = _context.payManHistories.Where(t => t.UserPhone == phone).ToList();
+            var transactions = _context.payManHistories.Where(t => t.UserPhone == phone).OrderByDescending(t=>t.Created).ToList();
 
             //// Dummy data, filtered by phone for simulation
             //var transactions = new List<TransactionHistory>

@@ -148,6 +148,9 @@ namespace SrrEdu.Migrations
                     b.Property<decimal?>("Amount")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal?>("AvlBalance")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("CardNumber")
                         .HasColumnType("nvarchar(max)");
 

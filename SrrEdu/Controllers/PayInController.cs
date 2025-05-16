@@ -1,17 +1,12 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json;
-using Org.BouncyCastle.Asn1.X509;
-using Razorpay.Api;
 using SrrEdu.Data;
 using SrrEdu.Models;
 using SrrEdu.Models.PayManApp;
 using System.IdentityModel.Tokens.Jwt;
-using System.Net.Http;
-using System.Numerics;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
@@ -194,8 +189,8 @@ namespace SrrEdu.Controllers
                 var request = new HttpRequestMessage
                 {
                     Method = System.Net.Http.HttpMethod.Post,
-                     RequestUri = new Uri("https://testpay.easebuzz.in/payment/initiateLink"),
-                   // RequestUri = new Uri("https://pay.easebuzz.in/payment/initiateLink"),
+                    RequestUri = new Uri("https://testpay.easebuzz.in/payment/initiateLink"),
+                    // RequestUri = new Uri("https://pay.easebuzz.in/payment/initiateLink"),
                     Headers = { { "Accept", "application/json" } },
                     Content = new FormUrlEncodedContent(parameters)
                 };
@@ -275,7 +270,7 @@ namespace SrrEdu.Controllers
             PaymentReq paymentRequest = new PaymentReq();
             var requestModel = new PaymentRequestModel
             {
-               // Key = "LON4M5HEY",
+                // Key = "LON4M5HEY",
                 Key = "ME14ZU401V",
                 TxnId = trnsOrderId,
                 Amount = easebuzzPayment.Amount,
@@ -332,7 +327,7 @@ namespace SrrEdu.Controllers
                 {
                     Method = System.Net.Http.HttpMethod.Post,
                     //RequestUri = new Uri("https://testpay.easebuzz.in/payment/initiateLink"),
-                     RequestUri = new Uri("https://pay.easebuzz.in/payment/initiateLink"),
+                    RequestUri = new Uri("https://pay.easebuzz.in/payment/initiateLink"),
                     Headers = { { "Accept", "application/json" } },
                     Content = new FormUrlEncodedContent(parameters)
                 };
@@ -426,11 +421,15 @@ namespace SrrEdu.Controllers
                     PayInCommission = amount * margin / 100,
                     PaymanCommission = amount * easebuzzGateway.PaymanComm / 100,
                     Created = istTime,
-                    Status = paymentResponse.Status
+                    Status = msg.Status == "success" ? true : false
                 };
 
                 _context.payManPayIns.Add(payIn);
-                
+                await _context.SaveChangesAsync();
+
+
+                var avlamount = await GetUserWalletAmount(request.Phone);
+
 
                 var payInHistory = new PayManHistory
                 {
@@ -440,18 +439,19 @@ namespace SrrEdu.Controllers
                     Amount = Convert.ToDecimal(msg.Amount),
                     CardNumber = request.CardNumber,
                     Mode = "PayIn",
-                    Status = paymentResponse.Status,
-                    Created = istTime
+                    Status = msg.Status == "success" ? true : false,
+                    Created = istTime,
+                    AvlBalance = Convert.ToDecimal(avlamount)
                 };
                 _context.payManHistories.Add(payInHistory);
-
                 await _context.SaveChangesAsync();
+
 
             }
 
             return Ok(new
             {
-                status = "success",
+                status = msg.Status,
                 message = "Payment verified.",
                 data = paymentResponse
             });
@@ -604,5 +604,115 @@ namespace SrrEdu.Controllers
             return Ok(new { success = true, data = transactions });
         }
 
+        [HttpGet]
+        public async Task<IActionResult> GetPassbook(string phone, string? startDate, string? endDate)
+        {
+            // 🔸 Fake user lookup by phone
+            var user = await GetUserByPhone(phone);
+            if (user == null)
+            {
+                return NotFound("User not found");
+            }
+
+            // 🔸 Fake transaction list (replace with DB query)
+            var allTransactions = await GetTransactionsForPhone(phone);
+
+            // 🔸 Optional filtering by date range
+            DateTime? start = string.IsNullOrWhiteSpace(startDate) ? null : DateTime.Parse(startDate).Date;
+            DateTime? end = string.IsNullOrWhiteSpace(endDate) ? null : DateTime.Parse(endDate).Date;
+
+            var filtered = allTransactions
+                .Where(t => (!start.HasValue || t.DateTime?.Date >= start.Value) &&
+                            (!end.HasValue || t.DateTime?.Date <= end.Value))
+                .OrderByDescending(t => t.DateTime)
+                .ToList();
+
+
+            // 🔸 Totals
+            decimal totalPaid = (decimal)filtered.Where(t => !t.IsCredit).Sum(t => t.Amount);
+            decimal totalReceived = (decimal)filtered.Where(t => t.IsCredit).Sum(t => t.Amount);
+            int paidCount = filtered.Count(t => !t.IsCredit);
+            int receivedCount = filtered.Count(t => t.IsCredit);
+
+            return Ok(new
+            {
+                user,
+                transactions = filtered,
+                totalPaid,
+                totalReceived,
+                totalPaidCount = paidCount,
+                totalReceivedCount = receivedCount
+            });
+        }
+
+        private async Task<PassBookUserModel> GetUserByPhone(string phone)
+        {
+
+            var userDetails = await _context.payManUsers
+                                            .FirstOrDefaultAsync(t => t.Phone == phone);
+            // Replace with DB logic
+            var users = new List<PassBookUserModel>
+        {
+            new PassBookUserModel { Name = userDetails.FirstName, Phone = userDetails.Phone, Email = userDetails.Email }
+        };
+            return users.FirstOrDefault(u => u.Phone == phone);
+        }
+
+        private async Task<List<PayManPassBook>> GetTransactionsForPhone(string phone)
+        {
+            var payinTransections = _context.payManPayIns
+     .Where(t => t.UserPhone == phone)
+     .ToList();
+
+            var payOutTransections = _context.payManPayOuts
+                .Where(t => t.UserPhone == phone)
+                .ToList();
+
+            var histories = _context.payManHistories
+                .Where(t => t.UserPhone == phone)
+                .ToList();
+
+            var payinlist = histories
+                .Select(t => new PayManPassBook
+                {
+                    DateTime = t.Created,
+                    Amount = t.Amount,
+                    Details = t.Mode == "PayIn" ?"PAYMAN" : payOutTransections.FirstOrDefault(p => p.PayOutId == t.TxnId)?.AccountHolderName ?? "", 
+                    UpiRef = t.TxnId,
+                    AccountName = t.Mode == "PayIn"
+                        ? payinTransections.FirstOrDefault(p => p.EasePayId == t.TxnId)?.BankName ?? ""
+                        : payOutTransections.FirstOrDefault(p => p.PayOutId == t.TxnId)?.AccountNo ?? "",
+                    Tag = t.Mode, // assuming you want to reflect the mode as a tag
+                    IsCredit = t.Mode == "PayIn",
+                    AvailableBalance = t.AvlBalance
+                })
+                .ToList();
+
+            return payinlist;
+        }
+
+
+        public async Task<string> GetUserWalletAmount(string phone)
+        {
+            var userDetails = await _context.payManUsers
+                                            .FirstOrDefaultAsync(t => t.Phone == phone);
+            if (userDetails == null)
+                return "User not found";
+
+            var payIns = await _context.payManPayIns.Where(t => t.UserPhone == phone && t.Status == true).ToListAsync();
+            var accountVerifications = await _context.payManBeneficiaryAccounts.Where(t => t.UserPhone == phone && t.VerficationFlag == "Y").ToListAsync();
+            var payOuts = await _context.payManPayOuts.Where(t => t.UserPhone == phone && t.Status == true).ToListAsync();
+
+            decimal totalPayIn = payIns.Sum(t => t.Amount ?? 0);
+            decimal payInCommission = payIns.Sum(t => t.PayInCommission ?? 0);
+            decimal accountCommission = accountVerifications.Sum(t => t.VerificationComm ?? 0);
+            decimal payOutCommission = payOuts.Sum(t => t.PayoutCommission ?? 0);
+            decimal totalPayOut = payOuts.Sum(t => t.Amount ?? 0);
+
+            decimal totalDeductions = payInCommission + accountCommission + payOutCommission + totalPayOut;
+            decimal walletAmount = totalPayIn - totalDeductions;
+
+            return walletAmount.ToString("0.00");
+        }
     }
 }

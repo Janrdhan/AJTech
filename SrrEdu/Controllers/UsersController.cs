@@ -509,8 +509,18 @@ namespace SrrEdu.Controllers
             }
 
             var result = await _context.payManUsers.FirstOrDefaultAsync(t => t.Id == request.Id);
+            result.CCBill = request.CCBill;
+            result.CustomerType = request.CustomerType;
+            result.IsActive = request.IsActive;
+            result.PayOut = request.PayOut;
+            result.PayIn = request.PayIn;
+            request.Email= request.Email;
+            request.LastName = request.LastName;
+            request.Phone = request.Phone;
+            request.FirstName = request.FirstName;
+              
             _context.payManUsers.Update(result);
-            _context.SaveChangesAsync();
+           await _context.SaveChangesAsync();
 
             if ((bool)result.IsActive)
             {
@@ -522,8 +532,42 @@ namespace SrrEdu.Controllers
             }
         }
 
+        [HttpPost]
+        public async Task<IActionResult> GetAadharList([FromBody] PhoneRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(request.Phone))
+                return BadRequest("Phone is required");
 
+            // Fetch all Aadhar entries for the phone
+            var aadharList = await _context.aadharDetails
+                .ToListAsync();
 
+            if (aadharList == null || aadharList.Count == 0)
+                return NotFound("Aadhar details not found for this phone.");
+
+            // Fetch all document entries for the phone
+            var aadharDocuments = await _context.userDocuments
+                .ToListAsync();
+
+            if (aadharDocuments == null || aadharDocuments.Count == 0)
+                return NotFound("Document images not found for this phone.");
+
+            // Combine both lists into DTOs
+            var result = aadharList.Select(aadhar =>
+            {
+                var document = aadharDocuments.FirstOrDefault(d => d.Phone == aadhar.Phone);
+                return new AadharDetailDto
+                {
+                    Name = aadhar.Name,
+                    AadharNumber = aadhar.AadharNo,
+                    PanNumber = document?.PanCardNumber ?? "",
+                    AadharFront = Convert.ToBase64String(document?.AadharFront ?? Array.Empty<byte>()),
+                    AadharBack = Convert.ToBase64String(document?.AadharBack ?? Array.Empty<byte>())
+                };
+            }).ToList();
+
+            return Ok(result);
+        }
 
     }
 }
