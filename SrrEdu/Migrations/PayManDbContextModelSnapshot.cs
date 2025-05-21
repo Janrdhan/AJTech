@@ -219,6 +219,9 @@ namespace SrrEdu.Migrations
                     b.Property<decimal?>("PaymanCommission")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("Result")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool?>("Status")
                         .HasColumnType("bit");
 
@@ -276,6 +279,9 @@ namespace SrrEdu.Migrations
                     b.Property<string>("RefId")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Result")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool?>("Status")
                         .HasColumnType("bit");
 
@@ -303,6 +309,9 @@ namespace SrrEdu.Migrations
                     b.Property<bool?>("CCBill")
                         .HasColumnType("bit");
 
+                    b.Property<decimal?>("CarporateCardMarigin")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("CustomerType")
                         .HasColumnType("nvarchar(max)");
 
@@ -311,6 +320,9 @@ namespace SrrEdu.Migrations
 
                     b.Property<string>("FirstName")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("HdfcMargin")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<bool?>("IsAadherVerified")
                         .HasColumnType("bit");
@@ -327,8 +339,14 @@ namespace SrrEdu.Migrations
                     b.Property<string>("Margin")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal?>("MasterMarigin")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<DateTime?>("OtpGeneratedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<bool?>("OtpLoginEnabled")
+                        .HasColumnType("bit");
 
                     b.Property<bool?>("PayIn")
                         .HasColumnType("bit");

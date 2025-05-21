@@ -19,5 +19,6 @@
         public string Email { get; set; }
         public bool? Status { get; set; }
         public DateTime? DateTime { get; set; }
+        public string? Result { get; set; }
     }
 }

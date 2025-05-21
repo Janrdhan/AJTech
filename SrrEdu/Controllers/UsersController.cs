@@ -87,6 +87,15 @@ namespace SrrEdu.Controllers
             {
                 return NotFound(new { exists = false, message = "User not found."  });
             }
+            if(userDetails.OtpLoginEnabled == true)
+            {
+                userDetails.ResetOtp = GenerateRandomPIN(6);
+                userDetails.OtpGeneratedAt = DateTime.UtcNow;
+                await _context.SaveChangesAsync();
+
+                var body = HTMLTemp2(userDetails.ResetOtp);  // Corrected variable name
+                SendEmail(userDetails.Email, "LogIn OTP Notification - Payman Fintech", body);
+            }
 
             // Placeholder: send OTP logic would go here
 
@@ -392,6 +401,47 @@ namespace SrrEdu.Controllers
 </body>
 </html>";
         }
+
+        public string HTMLTemp2(string otp)
+        {
+            return $@"<!DOCTYPE html>
+<html lang=""en"">
+<head>
+    <meta charset=""UTF-8"">
+    <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
+    <title>Login OTP</title>
+</head>
+<body style=""font-family: Arial, sans-serif; color: #333; line-height: 1.6;"">
+
+    <div style=""max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 5px;"">
+        <h2 style=""color: #0073e6;"">Dear Merchant,</h2>
+
+        <p>We received a request to log in to your Payman Fintech account. Please use the following 6-digit OTP to complete your login:</p>
+
+        <div style=""text-align: center; margin: 20px 0;"">
+            <span style=""display: inline-block; font-size: 24px; font-weight: bold; letter-spacing: 6px; color: #0073e6;"">
+                {otp}
+            </span>
+        </div>
+
+        <p>This OTP is valid for the next 5 minutes. Please do not share it with anyone.</p>
+
+        <p>If this login attempt was not made by you, please contact our support team immediately:</p>
+        <p>
+            Email: <a href=""mailto:support@paymanfintech.in"" style=""color: #0073e6;"">support@paymanfintech.in</a><br>
+            Call: +91 9100748033
+        </p>
+
+        <p style=""color: #999;"">This is an automated email. Please do not reply to this message.</p>
+
+        <p>Thank you,<br>
+        Payman Fintech Team</p>
+    </div>
+
+</body>
+</html>";
+        }
+
 
 
         public void SendEmail(string toAddress, string subject, string body)

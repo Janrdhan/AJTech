@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.VisualBasic;
 using Newtonsoft.Json;
 using SrrEdu.Data;
 using SrrEdu.Models;
@@ -39,11 +40,35 @@ namespace SrrEdu.Controllers
                 return NotFound(new { message = "User not found" });
             }
 
-            // Validate OTP - Replace this with your OTP validation logic
-            if (request.Otp != userDetails.UserPin)
+            if (userDetails.OtpLoginEnabled == true)
             {
-                return BadRequest(new { message = "Invalid OTP" });
+                if (userDetails.OtpGeneratedAt.HasValue && (DateTime.UtcNow - userDetails.OtpGeneratedAt.Value).TotalMinutes > 5)
+                {
+                    return BadRequest(new { status = "fail", message = "OTP has expired." });
+                }
+
+                if (userDetails.ResetOtp == request.Otp)
+                {
+                    // Invalidate OTP after verification
+                    userDetails.ResetOtp = null;
+                    userDetails.OtpGeneratedAt = null;
+                    _context.SaveChanges();
+                }
+                else
+                {
+                    return BadRequest(new { message = "Invalid OTP" });
+                }
             }
+            else
+            {
+                // Validate OTP - Replace this with your OTP validation logic
+                if (request.Otp != userDetails.UserPin)
+                {
+                    return BadRequest(new { message = "Invalid OTP" });
+                }
+            }
+
+                
 
             // Generate JWT token upon successful OTP validation
             string token = GenerateJwtToken(request.Phone);
@@ -395,7 +420,7 @@ namespace SrrEdu.Controllers
 
             var msg = paymentResponse.Msg[0];
 
-            var existing = await _context.payManPayIns.FirstOrDefaultAsync(t => t.EasePayId == msg.EasePayId);
+            var existing = await _context.payManPayIns.FirstOrDefaultAsync(t => t.EasePayId == msg.EasePayId && t.UserPhone == request.Phone);
             if (existing == null)
             {
                 var istTime = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("India Standard Time"));
@@ -403,6 +428,23 @@ namespace SrrEdu.Controllers
                 decimal amount = Convert.ToDecimal(msg.Amount);
                 decimal margin = Convert.ToDecimal(userDetails.Margin ?? "0");
                 //decimal margin = Convert.ToDecimal(easebuzzGateway.PaymanComm ?? "0");
+
+                var bankName = msg.CardDetails?.BankName ?? string.Empty;
+                var cardType = msg.CardDetails?.IsCorporate ?? string.Empty;
+                var cardBrand = msg.CardDetails?.CardBrand ?? string.Empty;
+
+                if (cardType == "true" || cardType == "TRUE")
+                {
+                    margin = (decimal)userDetails.CarporateCardMarigin;
+                }
+                else if (cardBrand == "MasterCard" || cardBrand == "MASTERCARD")
+                {
+                    margin = (decimal)userDetails.MasterMarigin;
+                }
+                else if (bankName.Contains("HDFC") || bankName.Contains("hdfc"))
+                {
+                    margin = (decimal)userDetails.HdfcMargin;
+                }
 
                 var payIn = new PayManPayIn
                 {
@@ -429,6 +471,8 @@ namespace SrrEdu.Controllers
 
 
                 var avlamount = await GetUserWalletAmount(request.Phone);
+
+
 
 
                 var payInHistory = new PayManHistory

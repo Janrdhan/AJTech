@@ -27,6 +27,10 @@
         public bool? PayIn {  get; set; }
         public bool? PayOut { get; set; }
         public bool? CCBill {  get; set; }
+        public bool? OtpLoginEnabled { get; set; }
+        public decimal? HdfcMargin { get; set; }
+        public decimal? CarporateCardMarigin {  get; set; }
+        public decimal? MasterMarigin { get; set; }
     }
     
 

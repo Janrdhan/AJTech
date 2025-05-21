@@ -20,5 +20,6 @@
         public DateTime? Created { get; set; }
 
         public bool? Status {  get; set; }
+        public string? Result { get; set; }
     }
 }
