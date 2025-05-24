@@ -463,7 +463,9 @@ namespace SrrEdu.Controllers
                     PayInCommission = amount * margin / 100,
                     PaymanCommission = amount * easebuzzGateway.PaymanComm / 100,
                     Created = istTime,
-                    Status = msg.Status == "success" ? true : false
+                    Status = msg.Status == "success" ? true : false,
+                    Result = msg.Status,
+                    Device = "Mobile"
                 };
 
                 _context.payManPayIns.Add(payIn);

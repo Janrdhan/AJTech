@@ -20,5 +20,6 @@
         public bool? Status { get; set; }
         public DateTime? DateTime { get; set; }
         public string? Result { get; set; }
+        public string? Device { get; set; }
     }
 }

@@ -198,6 +198,9 @@ namespace SrrEdu.Migrations
                     b.Property<DateTime?>("Created")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Device")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("EaseCardNum")
                         .HasColumnType("nvarchar(max)");
 
@@ -259,6 +262,9 @@ namespace SrrEdu.Migrations
 
                     b.Property<DateTime?>("DateTime")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("Device")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Email")
                         .IsRequired()
