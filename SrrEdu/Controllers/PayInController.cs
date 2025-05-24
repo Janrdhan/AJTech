@@ -760,5 +760,52 @@ namespace SrrEdu.Controllers
 
             return walletAmount.ToString("0.00");
         }
+
+
+        [HttpGet]
+        public async Task<IActionResult> GetUserHistory(string phone)
+        {
+            if (string.IsNullOrEmpty(phone))
+                return BadRequest(new { success = false, message = "Phone number is required" });
+
+            // Get user balance (replace with your real logic)
+            var availableAmount = await GetUserWalletAmount(phone); // You must implement this method
+
+            // Fetch PayIn and PayOut transactions
+            var payIns = await _context.payManPayIns
+                .Where(t => t.UserPhone == phone)
+                .OrderByDescending(t => t.Created)
+                .Take(20)
+                .Select(t => new
+                {
+                    Amount = t.Amount,
+                    Date = t.Created.HasValue ? t.Created.Value.ToString("yyyy-MM-ddTHH:mm:ssZ") : "NA",
+                    Ref = t.EasePayId,
+                    Type = t.Gateway
+                })
+                .ToListAsync();
+
+            var payOuts = await _context.payManPayOuts
+                .Where(t => t.UserPhone == phone)
+                .OrderByDescending(t => t.DateTime)
+                .Take(20)
+                .Select(t => new
+                {
+                    Amount = t.Amount,
+                    Date = t.DateTime.HasValue ? t.DateTime.Value.ToString("yyyy-MM-ddTHH:mm:ssZ") : "NA",
+                    Ref = t.RefId,
+                    Type = t.PayOutType
+                })
+                .ToListAsync();
+
+            return Ok(new
+            {
+                success = true,
+                availableBalance = availableAmount,
+                payInHistory = payIns,
+                payOutHistory = payOuts
+            });
+        }
+
     }
 }
