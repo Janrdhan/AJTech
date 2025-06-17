@@ -348,50 +348,62 @@ namespace SrrEdu.Controllers
             { "txnid", requestModel.TxnId },
             { "amount", requestModel.Amount },
             { "productinfo", requestModel.ProductInfo },
-            { "furl", "https://srredu.in/Home/EbuzzPaymentFailure?txtId="+requestModel.TxnId },
-            { "surl", "https://srredu.in/Home/EbuzzPaymentSuccess?txtId="+requestModel.TxnId },
-            //{ "furl", "https://localhost:7131/Home/EbuzzPaymentFailure?txtId="+requestModel.TxnId },
-            //{ "surl", "https://localhost:7131/Home/EbuzzPaymentSuccess?txtId="+requestModel.TxnId },
+            { "furl", $"https://srredu.in/Home/EbuzzPaymentFailure?txtId={requestModel.TxnId}" },
+            { "surl", $"https://srredu.in/Home/EbuzzPaymentSuccess?txtId={requestModel.TxnId}" },
             { "phone", requestModel.Phone },
             { "firstname", requestModel.FirstName },
             { "email", requestModel.Email },
-            { "udf1", requestModel.Udf1 },
-            { "udf2", requestModel.Udf2 },
-            { "udf3", requestModel.Udf3 },
-            { "udf4", requestModel.Udf4 },
-            { "udf5", requestModel.Udf5 },
-            { "udf6", requestModel.Udf6 },
-            { "udf7", requestModel.Udf7 },
-            { "udf8", requestModel.Udf8 },
-            { "udf9", requestModel.Udf9 },
-            { "udf10", requestModel.Udf10 },
+            { "udf1", requestModel.Udf1 ?? "" },
+            { "udf2", requestModel.Udf2 ?? "" },
+            { "udf3", requestModel.Udf3 ?? "" },
+            { "udf4", requestModel.Udf4 ?? "" },
+            { "udf5", requestModel.Udf5 ?? "" },
+            { "udf6", requestModel.Udf6 ?? "" },
+            { "udf7", requestModel.Udf7 ?? "" },
+            { "udf8", requestModel.Udf8 ?? "" },
+            { "udf9", requestModel.Udf9 ?? "" },
+            { "udf10", requestModel.Udf10 ?? "" },
             { "hash", requestModel.Hash }
         };
 
                 var request = new HttpRequestMessage
                 {
                     Method = System.Net.Http.HttpMethod.Post,
-                    // RequestUri = new Uri("https://testpay.easebuzz.in/payment/initiateLink"),
                     RequestUri = new Uri("https://pay.easebuzz.in/payment/initiateLink"),
                     Headers = { { "Accept", "application/json" } },
                     Content = new FormUrlEncodedContent(parameters)
                 };
 
-                using (var response = await client.SendAsync(request))
+                try
                 {
-                    response.EnsureSuccessStatusCode();
-                    var body = await response.Content.ReadAsStringAsync();
-
-                    var jsonResponse = JsonConvert.DeserializeObject<dynamic>(body);
-                    if (jsonResponse != null && jsonResponse.status == 1)
+                    using (var response = await client.SendAsync(request))
                     {
-                        return jsonResponse.data.ToString();
-                    }
+                        var responseBody = await response.Content.ReadAsStringAsync();
 
+                        if (!response.IsSuccessStatusCode)
+                        {
+                            // Log error if needed
+                            return null;
+                        }
+
+                        var jsonResponse = JsonConvert.DeserializeObject<dynamic>(responseBody);
+
+                        if (jsonResponse != null && jsonResponse.status?.ToString() == "1")
+                        {
+                            return jsonResponse.data?.ToString();
+                        }
+
+                        return null;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // Optional: log exception details
                     return null;
                 }
             }
         }
+
 
         public async Task<string> SendPaymentRequest1(PaymentRequestModel requestModel)
         {
@@ -403,46 +415,57 @@ namespace SrrEdu.Controllers
             { "txnid", requestModel.TxnId },
             { "amount", requestModel.Amount },
             { "productinfo", requestModel.ProductInfo },
-            { "furl", "https://srredu.in/Home/EbuzzPaymentFailure1?txtId="+requestModel.TxnId },
-            { "surl", "https://srredu.in/Home/EbuzzPaymentSuccess1?txtId="+requestModel.TxnId },
-            //{ "furl", "https://localhost:7131/Home/EbuzzPaymentFailure?txtId="+requestModel.TxnId },
-            //{ "surl", "https://localhost:7131/Home/EbuzzPaymentSuccess?txtId="+requestModel.TxnId },
+            { "furl", $"https://srredu.in/Home/EbuzzPaymentFailure1?txtId={requestModel.TxnId}" },
+            { "surl", $"https://srredu.in/Home/EbuzzPaymentSuccess1?txtId={requestModel.TxnId}" },
             { "phone", requestModel.Phone },
             { "firstname", requestModel.FirstName },
             { "email", requestModel.Email },
-            { "udf1", requestModel.Udf1 },
-            { "udf2", requestModel.Udf2 },
-            { "udf3", requestModel.Udf3 },
-            { "udf4", requestModel.Udf4 },
-            { "udf5", requestModel.Udf5 },
-            { "udf6", requestModel.Udf6 },
-            { "udf7", requestModel.Udf7 },
-            { "udf8", requestModel.Udf8 },
-            { "udf9", requestModel.Udf9 },
-            { "udf10", requestModel.Udf10 },
+            { "udf1", requestModel.Udf1 ?? "" },
+            { "udf2", requestModel.Udf2 ?? "" },
+            { "udf3", requestModel.Udf3 ?? "" },
+            { "udf4", requestModel.Udf4 ?? "" },
+            { "udf5", requestModel.Udf5 ?? "" },
+            { "udf6", requestModel.Udf6 ?? "" },
+            { "udf7", requestModel.Udf7 ?? "" },
+            { "udf8", requestModel.Udf8 ?? "" },
+            { "udf9", requestModel.Udf9 ?? "" },
+            { "udf10", requestModel.Udf10 ?? "" },
             { "hash", requestModel.Hash }
         };
 
                 var request = new HttpRequestMessage
                 {
                     Method = System.Net.Http.HttpMethod.Post,
-                    // RequestUri = new Uri("https://testpay.easebuzz.in/payment/initiateLink"),
                     RequestUri = new Uri("https://pay.easebuzz.in/payment/initiateLink"),
                     Headers = { { "Accept", "application/json" } },
                     Content = new FormUrlEncodedContent(parameters)
                 };
 
-                using (var response = await client.SendAsync(request))
+                try
                 {
-                    response.EnsureSuccessStatusCode();
-                    var body = await response.Content.ReadAsStringAsync();
-
-                    var jsonResponse = JsonConvert.DeserializeObject<dynamic>(body);
-                    if (jsonResponse != null && jsonResponse.status == 1)
+                    using (var response = await client.SendAsync(request))
                     {
-                        return jsonResponse.data.ToString();
-                    }
+                        var responseBody = await response.Content.ReadAsStringAsync();
 
+                        if (!response.IsSuccessStatusCode)
+                        {
+                            // Log error if needed
+                            return null;
+                        }
+
+                        var jsonResponse = JsonConvert.DeserializeObject<dynamic>(responseBody);
+
+                        if (jsonResponse != null && jsonResponse.status?.ToString() == "1")
+                        {
+                            return jsonResponse.data?.ToString();
+                        }
+
+                        return null;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // Optional: log exception details
                     return null;
                 }
             }
@@ -511,9 +534,8 @@ namespace SrrEdu.Controllers
 
             if (!string.IsNullOrEmpty(paymentUrl))
             {
-                //var kfjs = "https://testpay.easebuzz.in/pay/" + paymentUrl;
-                var kfjs = "https://pay.easebuzz.in/pay/" + paymentUrl;
-                return Json(new { Success = true, paymenturl = kfjs });
+                var fullPaymentUrl = $"https://pay.easebuzz.in/pay/{paymentUrl}";
+                return Json(new { Success = true, paymenturl = fullPaymentUrl });
             }
 
             return Json(new { Success = false, Message = "Payment initiation failed" });
@@ -552,9 +574,8 @@ namespace SrrEdu.Controllers
 
             if (!string.IsNullOrEmpty(paymentUrl))
             {
-                //var kfjs = "https://testpay.easebuzz.in/pay/" + paymentUrl;
-                var kfjs = "https://pay.easebuzz.in/pay/" + paymentUrl;
-                return Json(new { Success = true, paymenturl = kfjs });
+                var fullPaymentUrl = $"https://pay.easebuzz.in/pay/{paymentUrl}";
+                return Json(new { Success = true, paymenturl = fullPaymentUrl });
             }
 
             return Json(new { Success = false, Message = "Payment initiation failed" });

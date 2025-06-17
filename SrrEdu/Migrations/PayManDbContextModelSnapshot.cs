@@ -160,6 +160,9 @@ namespace SrrEdu.Migrations
                     b.Property<string>("Mode")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<Guid?>("PayInId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<bool?>("Status")
                         .HasColumnType("bit");
 
@@ -312,6 +315,9 @@ namespace SrrEdu.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<bool?>("App")
+                        .HasColumnType("bit");
+
                     b.Property<bool?>("CCBill")
                         .HasColumnType("bit");
 
@@ -370,6 +376,12 @@ namespace SrrEdu.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UserPin")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("Web")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("WedPWD")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");

@@ -31,6 +31,9 @@
         public decimal? HdfcMargin { get; set; }
         public decimal? CarporateCardMarigin {  get; set; }
         public decimal? MasterMarigin { get; set; }
+        public string? WedPWD { get; set; }
+        public bool? Web { get; set; }
+        public bool? App { get; set; }
     }
     
 

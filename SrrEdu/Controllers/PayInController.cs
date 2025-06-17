@@ -487,7 +487,8 @@ namespace SrrEdu.Controllers
                     Mode = "PayIn",
                     Status = msg.Status == "success" ? true : false,
                     Created = istTime,
-                    AvlBalance = Convert.ToDecimal(avlamount)
+                    AvlBalance = Convert.ToDecimal(avlamount),
+                    PayInId = payIn.Id
                 };
                 _context.payManHistories.Add(payInHistory);
                 await _context.SaveChangesAsync();
@@ -610,7 +611,8 @@ namespace SrrEdu.Controllers
                     t.Email,
                     t.PayInCommission,
                     CreatedDate = t.Created.HasValue ? t.Created.Value.ToString("yyyy-MM-ddTHH:mm:ssZ") : "NA",
-                    t.Status
+                    t.Status,
+                    t.Result
                 })
                 .ToList();
 
@@ -643,7 +645,8 @@ namespace SrrEdu.Controllers
                     t.IfscCode,
                     t.PayoutCommission,
                     CreatedDate = t.DateTime.HasValue ? t.DateTime.Value.ToString("yyyy-MM-ddTHH:mm:ssZ") : "NA",
-                    t.Status
+                    t.Status,
+                    t.Result
                 })
                 .ToList();
 
@@ -711,11 +714,11 @@ namespace SrrEdu.Controllers
      .ToList();
 
             var payOutTransections = _context.payManPayOuts
-                .Where(t => t.UserPhone == phone)
+                .Where(t => t.UserPhone == phone && t.Status == true)
                 .ToList();
 
             var histories = _context.payManHistories
-                .Where(t => t.UserPhone == phone)
+                .Where(t => t.UserPhone == phone && t.Status == true)
                 .ToList();
 
             var payinlist = histories

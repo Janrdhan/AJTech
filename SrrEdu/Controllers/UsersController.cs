@@ -80,7 +80,7 @@ namespace SrrEdu.Controllers
             }
 
             var userDetails = await _context.payManUsers
-                .Where(u => u.Phone == request.Phone)
+                .Where(u => u.Phone == request.Phone && u.IsActive == true)
                 .FirstOrDefaultAsync();
 
             if (userDetails == null)

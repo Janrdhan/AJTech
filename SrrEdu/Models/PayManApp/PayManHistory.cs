@@ -12,6 +12,7 @@
         public bool? Status { get; set; }
         public DateTime? Created { get; set; }
         public decimal? AvlBalance { get; set; }
+        public Guid? PayInId { get; set; }
 
     }
 }
