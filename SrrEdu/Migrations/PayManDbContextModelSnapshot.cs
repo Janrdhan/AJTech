@@ -122,6 +122,12 @@ namespace SrrEdu.Migrations
                     b.Property<DateTime?>("Created")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool?>("Easebuzz1")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("Easebuzz2")
+                        .HasColumnType("bit");
+
                     b.Property<string>("GatewayName")
                         .HasColumnType("nvarchar(max)");
 
@@ -133,6 +139,9 @@ namespace SrrEdu.Migrations
 
                     b.Property<decimal?>("PaymanComm")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool?>("RazorPay")
+                        .HasColumnType("bit");
 
                     b.HasKey("Id");
 

@@ -18,9 +18,11 @@ namespace SrrEdu.Controllers
     public class PayInController : Controller
     {
         private readonly PayManDbContext _context;
-        public PayInController(PayManDbContext context)
+        private readonly IConfiguration _configuration;
+        public PayInController(PayManDbContext context, IConfiguration configuration)
         {
             _context = context;
+            _configuration = configuration;
         }
         public IActionResult Index()
         {
@@ -287,16 +289,40 @@ namespace SrrEdu.Controllers
         [HttpPost]
         public async Task<IActionResult> InitiatePayment([FromBody] EasebuzzPayment easebuzzPayment)
         {
-            var userDetails = await _context.payManUsers
-                                          .Where(t => t.Phone == easebuzzPayment.Phone)
-                                          .FirstOrDefaultAsync();
+            if (easebuzzPayment == null)
+            {
+                return BadRequest("Invalid payment request.");
+            }
 
-            var trnsOrderId = "SRREDU" + DateTime.Now.ToString("yyyyMMddHHmmss");
-            PaymentReq paymentRequest = new PaymentReq();
+            var userDetails = await _context.payManUsers
+                .Where(t => t.Phone == easebuzzPayment.Phone)
+                .FirstOrDefaultAsync();
+
+            if (userDetails == null)
+            {
+                return BadRequest("User not found.");
+            }
+
+            var gateWayDetails = await _context.payManGateways.FirstOrDefaultAsync();
+
+            if (gateWayDetails == null)
+            {
+                return BadRequest("Payment gateway not configured.");
+            }
+
+            var trnsOrderId = "SRREDU" + DateTime.UtcNow.ToString("yyyyMMddHHmmss");
+
+            var clientKey = gateWayDetails.Easebuzz1 == true
+                ? _configuration["Easebuzz1:Key"]
+                : _configuration["Easebuzz2:Key"];
+
+            var clientSalt = gateWayDetails.Easebuzz1 == true
+                ? _configuration["Easebuzz1:Salt"]
+                : _configuration["Easebuzz2:Salt"];
+
             var requestModel = new PaymentRequestModel
             {
-                // Key = "LON4M5HEY",
-                Key = "ME14ZU401V",
+                Key = clientKey,
                 TxnId = trnsOrderId,
                 Amount = easebuzzPayment.Amount,
                 ProductInfo = "SRR EDU",
@@ -313,138 +339,140 @@ namespace SrrEdu.Controllers
                 Udf8 = "",
                 Udf9 = "",
                 Udf10 = "",
-                //Salt = "WANNC3KTX"
-                Salt = "XJ500ZMY3F"
+                Salt = clientSalt
             };
 
-            paymentRequest.Hash = GenerateHash(requestModel);
+            var paymentHash = GenerateHash(requestModel); // This should be your implemented hash method
 
+            var parameters = new Dictionary<string, string>
+    {
+        { "key", requestModel.Key },
+        { "txnid", requestModel.TxnId },
+        { "amount", requestModel.Amount },
+        { "productinfo", requestModel.ProductInfo },
+        { "firstname", requestModel.FirstName },
+        { "phone", requestModel.Phone },
+        { "email", requestModel.Email },
+        { "udf1", requestModel.Udf1 },
+        { "udf2", requestModel.Udf2 },
+        { "udf3", requestModel.Udf3 },
+        { "udf4", requestModel.Udf4 },
+        { "udf5", requestModel.Udf5 },
+        { "udf6", requestModel.Udf6 },
+        { "udf7", requestModel.Udf7 },
+        { "udf8", requestModel.Udf8 },
+        { "udf9", requestModel.Udf9 },
+        { "udf10", requestModel.Udf10 },
+        { "hash", paymentHash },
+        { "surl", "https://srredu.in/Home/EbuzzPaymentSucces1s?txtId=" + requestModel.TxnId },
+        { "furl", "https://srredu.in/Home/EbuzzPaymentFailur1e?txtId=" + requestModel.TxnId }
+    };
 
-            using (var client = new HttpClient())
+            try
             {
-                var parameters = new Dictionary<string, string>
-        {
-            { "key", requestModel.Key },
-            { "txnid", requestModel.TxnId },
-            { "amount", requestModel.Amount },
-            { "productinfo", requestModel.ProductInfo },
-            { "furl", "https://srredu.in/Home/EbuzzPaymentFailur1e?txtId="+requestModel.TxnId },
-            { "surl", "https://srredu.in/Home/EbuzzPaymentSucces1s?txtId="+requestModel.TxnId },
-            //{ "furl", "https://localhost:7131/Home/EbuzzPaymentFailure?txtId="+requestModel.TxnId },
-            //{ "surl", "https://localhost:7131/Home/EbuzzPaymentSuccess?txtId="+requestModel.TxnId },
-            { "phone", requestModel.Phone },
-            { "firstname", requestModel.FirstName },
-            { "email", requestModel.Email },
-            { "udf1", requestModel.Udf1 },
-            { "udf2", requestModel.Udf2 },
-            { "udf3", requestModel.Udf3 },
-            { "udf4", requestModel.Udf4 },
-            { "udf5", requestModel.Udf5 },
-            { "udf6", requestModel.Udf6 },
-            { "udf7", requestModel.Udf7 },
-            { "udf8", requestModel.Udf8 },
-            { "udf9", requestModel.Udf9 },
-            { "udf10", requestModel.Udf10 },
-            { "hash", paymentRequest.Hash }
-        };
-
-                var request = new HttpRequestMessage
+                using (var client = new HttpClient())
                 {
-                    Method = System.Net.Http.HttpMethod.Post,
-                    //RequestUri = new Uri("https://testpay.easebuzz.in/payment/initiateLink"),
-                    RequestUri = new Uri("https://pay.easebuzz.in/payment/initiateLink"),
-                    Headers = { { "Accept", "application/json" } },
-                    Content = new FormUrlEncodedContent(parameters)
-                };
+                    var request = new HttpRequestMessage
+                    {
+                        Method = HttpMethod.Post,
+                        RequestUri = new Uri("https://pay.easebuzz.in/payment/initiateLink"),
+                        Headers = { { "Accept", "application/json" } },
+                        Content = new FormUrlEncodedContent(parameters)
+                    };
 
-                using (var response = await client.SendAsync(request))
-                {
-                    response.EnsureSuccessStatusCode();
-                    var body = await response.Content.ReadAsStringAsync();
+                    using (var response = await client.SendAsync(request))
+                    {
+                        var responseContent = await response.Content.ReadAsStringAsync();
 
-                    var jsonResponse = JsonConvert.DeserializeObject<dynamic>(body);
-                    return Ok(await response.Content.ReadAsStringAsync());
+                        if (!response.IsSuccessStatusCode)
+                        {
+                            // Log failure response if needed
+                            return StatusCode((int)response.StatusCode, "Easebuzz API error: " + responseContent);
+                        }
+
+                        // Optionally parse and log jsonResponse here
+                        var jsonResponse = JsonConvert.DeserializeObject<dynamic>(responseContent);
+                        return Ok(jsonResponse);
+                    }
                 }
             }
+            catch (Exception ex)
+            {
+                // Log exception details
+                return StatusCode(500, "Internal Server Error: " + ex.Message);
+            }
         }
+
 
         [HttpPost]
         public async Task<IActionResult> VerifyPayment([FromBody] EasebuzzVerifyPaymentRequest request)
         {
-            //EasebuzzVerifyPaymentRequest request = new EasebuzzVerifyPaymentRequest();
-            //request.Txnid = "SRREDU20250504165628";
-            //request.Phone = "9652724937";
-            //request.CardNumber = "123";
-            //request.Amount = 100;
-            //request.Gateway = "Easebuzz";
+            if (request == null || string.IsNullOrWhiteSpace(request.Txnid) || string.IsNullOrWhiteSpace(request.Phone))
+                return BadRequest("Invalid payment verification request.");
 
-            if (request == null)
-                return BadRequest("Invalid request.");
+            var gateWayDetails = await _context.payManGateways.FirstOrDefaultAsync();
+            if (gateWayDetails == null)
+                return BadRequest("Payment gateway configuration missing.");
 
-            var userDetails = await _context.payManUsers
-                                            .FirstOrDefaultAsync(t => t.Phone == request.Phone);
-            var easebuzzGateway = await _context.payManGateways.FirstOrDefaultAsync(t => t.GatewayName == "Easebuzz");
-
+            var userDetails = await _context.payManUsers.FirstOrDefaultAsync(t => t.Phone == request.Phone);
             if (userDetails == null)
                 return NotFound("User not found.");
 
-            //var key = "LON4M5HEY"; // Use _configuration["Easebuzz:Key"]
-            //var salt = "WANNC3KTX"; // Use _configuration["Easebuzz:Salt"]
-            var key = "ME14ZU401V"; // Your API Key
-            var salt = "XJ500ZMY3F"; // Your API Keysalt
-            string hash = GenerateHash(key, request.Txnid ?? "", salt);
+            var easebuzzGateway = await _context.payManGateways.FirstOrDefaultAsync(t => t.GatewayName == "Easebuzz");
+            if (easebuzzGateway == null)
+                return BadRequest("Easebuzz gateway not found.");
+
+            var clientKey = gateWayDetails.Easebuzz1 == true ? _configuration["Easebuzz1:Key"] : _configuration["Easebuzz2:Key"];
+            var clientSalt = gateWayDetails.Easebuzz1 == true ? _configuration["Easebuzz1:Salt"] : _configuration["Easebuzz2:Salt"];
+
+            string hash = GenerateHash(clientKey, request.Txnid, clientSalt);
 
             using var client = new HttpClient();
             var httpRequest = new HttpRequestMessage
             {
-                Method = System.Net.Http.HttpMethod.Post,
+                Method = HttpMethod.Post,
                 RequestUri = new Uri("https://dashboard.easebuzz.in/transaction/v2.1/retrieve"),
                 Headers = { { "Accept", "application/json" } },
                 Content = new FormUrlEncodedContent(new Dictionary<string, string>
         {
-            { "txnid", request.Txnid ?? string.Empty },
-            { "key", key },
+            { "txnid", request.Txnid },
+            { "key", clientKey },
             { "hash", hash }
         })
             };
 
             using var response = await client.SendAsync(httpRequest);
-            if (!response.IsSuccessStatusCode)
-                return BadRequest("Payment verification failed from Easebuzz.");
-
             string apiResponse = await response.Content.ReadAsStringAsync();
-            var paymentResponse = JsonConvert.DeserializeObject<TransactionResponse>(apiResponse);
 
+            if (!response.IsSuccessStatusCode)
+                return StatusCode((int)response.StatusCode, "Payment verification failed: " + apiResponse);
+
+            var paymentResponse = JsonConvert.DeserializeObject<TransactionResponse>(apiResponse);
             if (paymentResponse?.Msg == null || !paymentResponse.Msg.Any())
                 return BadRequest("Invalid response from Easebuzz.");
 
             var msg = paymentResponse.Msg[0];
 
-            var existing = await _context.payManPayIns.FirstOrDefaultAsync(t => t.EasePayId == msg.EasePayId && t.UserPhone == request.Phone);
+            var existing = await _context.payManPayIns
+                .FirstOrDefaultAsync(t => t.EasePayId == msg.EasePayId);
+
             if (existing == null)
             {
                 var istTime = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("India Standard Time"));
-
                 decimal amount = Convert.ToDecimal(msg.Amount);
                 decimal margin = Convert.ToDecimal(userDetails.Margin ?? "0");
-                //decimal margin = Convert.ToDecimal(easebuzzGateway.PaymanComm ?? "0");
 
-                var bankName = msg.CardDetails?.BankName ?? string.Empty;
-                var cardType = msg.CardDetails?.IsCorporate ?? string.Empty;
-                var cardBrand = msg.CardDetails?.CardBrand ?? string.Empty;
+                var bankName = msg.CardDetails?.BankName ?? "";
+                var cardType = msg.CardDetails?.IsCorporate ?? "";
+                var cardBrand = msg.CardDetails?.CardBrand ?? "";
 
-                if (cardType == "true" || cardType == "TRUE")
-                {
-                    margin = (decimal)userDetails.CarporateCardMarigin;
-                }
-                else if (cardBrand == "MasterCard" || cardBrand == "MASTERCARD")
-                {
-                    margin = (decimal)userDetails.MasterMarigin;
-                }
-                else if (bankName.Contains("HDFC") || bankName.Contains("hdfc"))
-                {
-                    margin = (decimal)userDetails.HdfcMargin;
-                }
+                // Dynamic Margin Rules
+                if (cardType.Equals("true", StringComparison.OrdinalIgnoreCase))
+                    margin = (decimal)(userDetails.CarporateCardMarigin ?? 0);
+                else if (cardBrand.Equals("MasterCard", StringComparison.OrdinalIgnoreCase))
+                    margin = (decimal)(userDetails.MasterMarigin ?? 0);
+                else if (bankName.Contains("HDFC", StringComparison.OrdinalIgnoreCase))
+                    margin = (decimal)(userDetails.HdfcMargin ?? 0);
 
                 var payIn = new PayManPayIn
                 {
@@ -455,15 +483,15 @@ namespace SrrEdu.Controllers
                     Email = msg.Email,
                     CardNumber = request.CardNumber,
                     EaseCardNum = msg.CardNum,
-                    Amount = Convert.ToDecimal(msg.Amount),
+                    Amount = amount,
                     Gateway = request.Gateway,
-                    BankName = msg.CardDetails?.BankName,
-                    CardBrand = msg.CardDetails?.CardBrand,
-                    IsCorporate = msg.CardDetails?.IsCorporate,
+                    BankName = bankName,
+                    CardBrand = cardBrand,
+                    IsCorporate = cardType,
                     PayInCommission = amount * margin / 100,
                     PaymanCommission = amount * easebuzzGateway.PaymanComm / 100,
                     Created = istTime,
-                    Status = msg.Status == "success" ? true : false,
+                    Status = msg.Status == "success",
                     Result = msg.Status,
                     Device = "Mobile"
                 };
@@ -471,29 +499,24 @@ namespace SrrEdu.Controllers
                 _context.payManPayIns.Add(payIn);
                 await _context.SaveChangesAsync();
 
-
-                var avlamount = await GetUserWalletAmount(request.Phone);
-
-
-
+                var avlAmount = await GetUserWalletAmount(request.Phone);
 
                 var payInHistory = new PayManHistory
                 {
                     UserId = userDetails.Id,
                     UserPhone = request.Phone,
                     TxnId = msg.EasePayId,
-                    Amount = Convert.ToDecimal(msg.Amount),
+                    Amount = amount,
                     CardNumber = request.CardNumber,
                     Mode = "PayIn",
-                    Status = msg.Status == "success" ? true : false,
+                    Status = msg.Status == "success",
                     Created = istTime,
-                    AvlBalance = Convert.ToDecimal(avlamount),
+                    AvlBalance = Convert.ToDecimal(avlAmount),
                     PayInId = payIn.Id
                 };
+
                 _context.payManHistories.Add(payInHistory);
                 await _context.SaveChangesAsync();
-
-
             }
 
             return Ok(new
@@ -503,6 +526,7 @@ namespace SrrEdu.Controllers
                 data = paymentResponse
             });
         }
+
 
         [HttpPost]
         public IActionResult ProcessPayment([FromBody] JsonElement paymentData)
