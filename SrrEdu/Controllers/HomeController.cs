@@ -1,10 +1,14 @@
 ﻿using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Org.BouncyCastle.Asn1.X509;
 using Razorpay.Api;
+using SrrEdu.Data;
 using SrrEdu.Models;
+using SrrEdu.Models.PayManApp;
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
 using System.Globalization;
@@ -17,14 +21,18 @@ namespace SrrEdu.Controllers
 {
     public class HomeController : Controller
     {
+        private readonly PayManDbContext _context;
         private readonly ILogger<HomeController> _logger;
+        private readonly IConfiguration _configuration;
         private string MerchantKey = "LON4M5HEY"; // Replace with actual key
         private string SaltKey = "WANNC3KTX"; // Replace with actual salt
         private string EasebuzzApiUrl = "https://testpay.easebuzz.in/payment/initiateLink"; // Use production URL for live payments
 
-        public HomeController(ILogger<HomeController> logger)
+        public HomeController(ILogger<HomeController> logger, PayManDbContext context, IConfiguration configuration)
         {
             _logger = logger;
+            _configuration = configuration;
+            _context = context;
         }
 
         public IActionResult Index()
@@ -504,11 +512,38 @@ namespace SrrEdu.Controllers
         [HttpPost]
         public async Task<JsonResult> EbuzzIntiatePayment(int amount, string cardnumber, string selectedgateway = null, string phone=null)
         {
+
+            var userDetails = await _context.payManUsers
+                .Where(t => t.Phone == phone)
+                .FirstOrDefaultAsync();
+
+            if (userDetails == null)
+            {
+                return Json(new { Success = false, Message = "Payment initiation failed" });
+            }
+
+            var gateWayDetails = await _context.payManGateways.FirstOrDefaultAsync();
+
+            if (gateWayDetails == null)
+            {
+                return Json(new { Success = false, Message = "Payment initiation failed" });
+            }
+
+
+            var clientKey = gateWayDetails.Easebuzz1 == true
+                ? _configuration["Easebuzz1:Key"]
+                : _configuration["Easebuzz2:Key"];
+
+            var clientSalt = gateWayDetails.Easebuzz1 == true
+                ? _configuration["Easebuzz1:Salt"]
+                : _configuration["Easebuzz2:Salt"];
+
+
             var trnsOrderId = "SRREDU" + DateTime.Now.ToString("yyyyMMddHHmmss");
             var paymentRequest = new PaymentRequestModel
             {
                 //Key = "LON4M5HEY",
-                Key = "ME14ZU401V",
+                Key = clientKey,
                 TxnId = trnsOrderId,
                 Amount = amount.ToString(),
                 ProductInfo = "SRR EDU",
@@ -526,7 +561,7 @@ namespace SrrEdu.Controllers
                 Udf9 = "",
                 Udf10 = "",
                 //Salt = "WANNC3KTX"
-                Salt = "XJ500ZMY3F"
+                Salt = clientSalt
             };
 
             paymentRequest.Hash = GenerateHash(paymentRequest);

@@ -391,8 +391,8 @@ namespace SrrEdu.Controllers
                         }
 
                         // Optionally parse and log jsonResponse here
-                        var jsonResponse = JsonConvert.DeserializeObject<dynamic>(responseContent);
-                        return Ok(jsonResponse);
+                      //  var jsonResponse = JsonConvert.DeserializeObject<dynamic>(responseContent);
+                        return Ok(responseContent);
                     }
                 }
             }

@@ -525,6 +525,7 @@ namespace SrrEdu.Controllers
         public async Task<IActionResult> GetAllUsers()
         {
             var users = await _context.payManUsers
+                .OrderBy(t=>t.FirstName)
                 .Select(u => new
                 {
                     u.Id,

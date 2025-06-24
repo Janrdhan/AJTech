@@ -128,8 +128,14 @@ namespace SrrEdu.Migrations
                     b.Property<bool?>("Easebuzz2")
                         .HasColumnType("bit");
 
+                    b.Property<int?>("EasebuzzGatewayEnableAmount")
+                        .HasColumnType("int");
+
                     b.Property<string>("GatewayName")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("MinBalanceAvl")
+                        .HasColumnType("int");
 
                     b.Property<decimal?>("PayInComm")
                         .HasColumnType("decimal(18,2)");
@@ -137,8 +143,17 @@ namespace SrrEdu.Migrations
                     b.Property<decimal?>("PayOutComm")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int?>("PayOutMaxAmount")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PayOutMinAmount")
+                        .HasColumnType("int");
+
                     b.Property<decimal?>("PaymanComm")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("PayoutCount")
+                        .HasColumnType("int");
 
                     b.Property<bool?>("RazorPay")
                         .HasColumnType("bit");

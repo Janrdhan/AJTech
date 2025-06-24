@@ -11,5 +11,10 @@
         public bool? Easebuzz1 { get; set; }
         public bool? Easebuzz2 { get; set; }
         public bool? RazorPay { get; set; }
+        public int? EasebuzzGatewayEnableAmount { get; set; }
+        public int? PayoutCount { get; set; }
+        public int? PayOutMinAmount { get; set; }
+        public int? PayOutMaxAmount { get; set; }
+        public int? MinBalanceAvl { get; set; }
     }
 }
