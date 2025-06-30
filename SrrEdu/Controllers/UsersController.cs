@@ -477,7 +477,7 @@ namespace SrrEdu.Controllers
 
             SmtpClient smtpClient = new SmtpClient("smtp.gmail.com", 587)
             {
-                Credentials = new NetworkCredential("payman111223@gmail.com", "nolvsexhjwnoevco"),
+                Credentials = new NetworkCredential("payman111223@gmail.com", "gutwwjudtrwkdjum"),
                 EnableSsl = true
             };
 
