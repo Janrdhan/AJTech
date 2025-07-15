@@ -160,9 +160,18 @@ namespace SrrEdu.Controllers
         {
             //var key = "LON4M5HEY"; // Your API Key
             //var salt = "WANNC3KTX"; // Your API Keysalt
+            var gateWayDetails = await _context.payManGateways.FirstOrDefaultAsync();
 
-            var key = "ME14ZU401V"; // Your API Key
-            var salt = "XJ500ZMY3F"; // Your API Keysalt
+            var clientKey = gateWayDetails.Easebuzz1 == true
+               ? _configuration["Easebuzz1:Key"]
+               : _configuration["Easebuzz2:Key"];
+
+            var clientSalt = gateWayDetails.Easebuzz1 == true
+                ? _configuration["Easebuzz1:Salt"]
+                : _configuration["Easebuzz2:Salt"];
+
+            var key = clientKey;// Your API Key
+            var salt = clientSalt; // Your API Keysalt
             TransactionResponse paymentResponse = new TransactionResponse();
 
             string hash = GenerateHash(key, txtId ?? "", salt); // Generate hash

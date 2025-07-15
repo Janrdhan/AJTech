@@ -119,6 +119,9 @@ namespace SrrEdu.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<bool?>("CcBill")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime?>("Created")
                         .HasColumnType("datetime2");
 
@@ -137,8 +140,14 @@ namespace SrrEdu.Migrations
                     b.Property<int?>("MinBalanceAvl")
                         .HasColumnType("int");
 
+                    b.Property<bool?>("PayIn")
+                        .HasColumnType("bit");
+
                     b.Property<decimal?>("PayInComm")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool?>("PayOut")
+                        .HasColumnType("bit");
 
                     b.Property<decimal?>("PayOutComm")
                         .HasColumnType("decimal(18,2)");

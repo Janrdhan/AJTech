@@ -9,13 +9,14 @@ using System.Net;
 using System.Text;
 using Org.BouncyCastle.Ocsp;
 using Org.BouncyCastle.Asn1.Cmp;
+using SrrEdu.Models;
 
 namespace SrrEdu.Controllers
 {
     public class UsersController : Controller
     {
         private readonly PayManDbContext _context;
-        public UsersController(PayManDbContext context)
+  public UsersController(PayManDbContext context)
         {
             _context = context;
         }
@@ -209,7 +210,8 @@ namespace SrrEdu.Controllers
 
             try
             {
-                var userDetails = await _context.payManUsers
+                var userDetails = request.Divice == "Web" ? await _context.payManUsers
+                                                .FirstOrDefaultAsync(t => t.Email == request.Phone) : await _context.payManUsers
                                                 .FirstOrDefaultAsync(t => t.Phone == request.Phone);
 
                 if (userDetails == null)
@@ -218,7 +220,15 @@ namespace SrrEdu.Controllers
                 }
 
                 // Optionally generate a new PIN (if you want to reset it)
-                 userDetails.UserPin  = null;
+                if(request.Divice == "Web")
+                {
+                    userDetails.WedPWD = null;
+                }
+                else
+                {
+                    userDetails.UserPin = null;
+                }
+                 
                 userDetails.ResetOtp = GenerateRandomPIN(6);
                 userDetails.OtpGeneratedAt = DateTime.UtcNow;
                  await _context.SaveChangesAsync();
@@ -619,6 +629,45 @@ namespace SrrEdu.Controllers
 
             return Ok(result);
         }
+
+        public bool VerifyOtp(string mobile, string otp)
+        {
+            var valid = _context.payManUsers.FirstOrDefault(t => t.Phone == mobile || t.Email == mobile);
+            if(valid.ResetOtp == otp)
+            {
+                return true;
+            }
+            else
+            {
+                return false;
+            }
+           
+        }
+
+        public void UpdateUserPassword(string mobile, string newPassword)
+        {
+            // 🔸 Hash the new password
+
+            // 🔸 Update DB - example with Entity Framework
+            var user = _context.payManUsers.FirstOrDefault(u => u.Phone == mobile || u.Email == mobile);
+            if (user != null)
+            {
+                user.WedPWD = newPassword;
+                _context.SaveChanges();
+            }
+        }
+
+        [HttpPost]
+        public IActionResult ResetPassword([FromBody] ResetPasswordRequestWeb model)
+        {
+            if (!VerifyOtp(model.Mobile, model.Otp)) // implement this
+                return Json(new { success = false, message = "Invalid OTP." });
+
+            UpdateUserPassword(model.Mobile, model.NewPassword); // implement
+            return Json(new { success = true });
+        }
+
+
 
     }
 }

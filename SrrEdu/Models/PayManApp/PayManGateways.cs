@@ -16,5 +16,9 @@
         public int? PayOutMinAmount { get; set; }
         public int? PayOutMaxAmount { get; set; }
         public int? MinBalanceAvl { get; set; }
+        public bool? PayIn { get; set; }
+        public bool? PayOut { get; set; }
+        public bool? CcBill { get; set; }
+            
     }
 }

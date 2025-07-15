@@ -621,11 +621,16 @@ namespace SrrEdu.Controllers
             if (request.StartDate == null || request.EndDate == null)
                 return BadRequest(new { success = false, message = "Start and End dates are required" });
 
-            var transactions = _context.payManPayIns
-                .Where(t =>
-                    t.UserPhone == request.Phone &&
-                    t.Created >= request.StartDate &&
-                    t.Created <= request.EndDate).OrderByDescending(t => t.Created)
+            var startDate = request.StartDate.Date;
+            var endDate = request.EndDate.Date;
+
+            
+    var transactions = _context.payManPayIns
+        .Where(t =>
+            t.UserPhone == request.Phone &&
+            EF.Functions.DateDiffDay(startDate, t.Created) >= 0 &&
+            EF.Functions.DateDiffDay(t.Created, endDate) >= 0)
+        .OrderByDescending(t => t.Created)
                 .Select(t => new
                 {
                     t.Amount,
@@ -653,11 +658,14 @@ namespace SrrEdu.Controllers
             if (request.StartDate == null || request.EndDate == null)
                 return BadRequest(new { success = false, message = "Start and End dates are required" });
 
+            var startDate = request.StartDate.Date;
+            var endDate = request.EndDate.Date;
+
             var transactions = _context.payManPayOuts
                 .Where(t =>
                     t.UserPhone == request.Phone &&
-                    t.DateTime >= request.StartDate &&
-                    t.DateTime <= request.EndDate).OrderByDescending(t => t.DateTime)
+            EF.Functions.DateDiffDay(startDate, t.DateTime) >= 0 &&
+            EF.Functions.DateDiffDay(t.DateTime, endDate) >= 0).OrderByDescending(t => t.DateTime)
                 .Select(t => new
                 {
                     t.Amount,
@@ -734,7 +742,7 @@ namespace SrrEdu.Controllers
         private async Task<List<PayManPassBook>> GetTransactionsForPhone(string phone)
         {
             var payinTransections = _context.payManPayIns
-     .Where(t => t.UserPhone == phone)
+     .Where(t => t.UserPhone == phone && t.Status == true)
      .ToList();
 
             var payOutTransections = _context.payManPayOuts
@@ -757,7 +765,13 @@ namespace SrrEdu.Controllers
                         : payOutTransections.FirstOrDefault(p => p.PayOutId == t.TxnId)?.AccountNo ?? "",
                     Tag = t.Mode, // assuming you want to reflect the mode as a tag
                     IsCredit = t.Mode == "PayIn",
-                    AvailableBalance = t.AvlBalance
+                    AvailableBalance = t.AvlBalance,
+                    Comm = t.Mode == "PayIn"
+                        ? payinTransections.FirstOrDefault(p => p.EasePayId == t.TxnId)?.PayInCommission ?? 0
+                        : payOutTransections.FirstOrDefault(p => p.PayOutId == t.TxnId)?.PayoutCommission ?? 0,
+                    Status = t.Mode == "PayIn"
+                        ? payinTransections.FirstOrDefault(p => p.EasePayId == t.TxnId)?.Result ?? ""
+                        : payOutTransections.FirstOrDefault(p => p.PayOutId == t.TxnId)?.Result ?? "",
                 })
                 .ToList();
 
