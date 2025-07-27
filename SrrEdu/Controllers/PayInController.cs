@@ -764,7 +764,7 @@ namespace SrrEdu.Controllers
                         ? payinTransections.FirstOrDefault(p => p.EasePayId == t.TxnId)?.BankName ?? ""
                         : payOutTransections.FirstOrDefault(p => p.PayOutId == t.TxnId)?.AccountNo ?? "",
                     Tag = t.Mode, // assuming you want to reflect the mode as a tag
-                    IsCredit = t.Mode == "PayIn",
+                    IsCredit = t.Mode == "PayIn" || t.Mode == "Refund",
                     AvailableBalance = t.AvlBalance,
                     Comm = t.Mode == "PayIn"
                         ? payinTransections.FirstOrDefault(p => p.EasePayId == t.TxnId)?.PayInCommission ?? 0
