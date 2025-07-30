@@ -753,27 +753,49 @@ namespace SrrEdu.Controllers
                 .Where(t => t.UserPhone == phone && t.Status == true)
                 .ToList();
 
-            var payinlist = histories
-                .Select(t => new PayManPassBook
+            var payOutTransections1 = _context.payManPayOuts
+            .Where(t => t.UserPhone == phone)
+            .ToList();
+
+            var payinlist = histories.Select(t =>
+            {
+                var isCredit = t.Mode == "PayIn" || t.Mode == "Refund";
+                var payIn = payinTransections.FirstOrDefault(p => p.EasePayId == t.TxnId);
+                var payOut = payOutTransections.FirstOrDefault(p => p.PayOutId == t.TxnId);
+
+                string status;
+                if (t.Mode == "PayIn")
+                {
+                    status = payIn?.Result ?? "";
+                }
+                else
+                {
+                    if (t.TxnId == "00")
+                    {
+                        // Adjust this logic if payinid is an actual property
+                        var ndbjs = payOutTransections1.FirstOrDefault(p => p.Id == t.PayInId);
+                        status = ndbjs?.Result ?? "";
+                    }
+                    else
+                    {
+                        status = payOut?.Result ?? "";
+                    }
+                }
+
+                return new PayManPassBook
                 {
                     DateTime = t.Created,
                     Amount = t.Amount,
-                    Details = t.Mode == "PayIn" ?"PAYMAN" : payOutTransections.FirstOrDefault(p => p.PayOutId == t.TxnId)?.AccountHolderName ?? "", 
+                    Details = t.Mode == "PayIn" ? "PAYMAN" : payOut?.AccountHolderName ?? "",
                     UpiRef = t.TxnId,
-                    AccountName = t.Mode == "PayIn"
-                        ? payinTransections.FirstOrDefault(p => p.EasePayId == t.TxnId)?.BankName ?? ""
-                        : payOutTransections.FirstOrDefault(p => p.PayOutId == t.TxnId)?.AccountNo ?? "",
-                    Tag = t.Mode, // assuming you want to reflect the mode as a tag
-                    IsCredit = t.Mode == "PayIn" || t.Mode == "Refund",
+                    AccountName = t.Mode == "PayIn" ? payIn?.BankName ?? "" : payOut?.AccountNo ?? "",
+                    Tag = t.Mode,
+                    IsCredit = isCredit,
                     AvailableBalance = t.AvlBalance,
-                    Comm = t.Mode == "PayIn"
-                        ? payinTransections.FirstOrDefault(p => p.EasePayId == t.TxnId)?.PayInCommission ?? 0
-                        : payOutTransections.FirstOrDefault(p => p.PayOutId == t.TxnId)?.PayoutCommission ?? 0,
-                    Status = t.Mode == "PayIn"
-                        ? payinTransections.FirstOrDefault(p => p.EasePayId == t.TxnId)?.Result ?? ""
-                        : payOutTransections.FirstOrDefault(p => p.PayOutId == t.TxnId)?.Result ?? "",
-                })
-                .ToList();
+                    Comm = t.Mode == "PayIn" ? payIn?.PayInCommission ?? 0 : payOut?.PayoutCommission ?? 0,
+                    Status = status
+                };
+            }).ToList();
 
             return payinlist;
         }
