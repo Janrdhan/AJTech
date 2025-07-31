@@ -484,7 +484,7 @@ namespace SrrEdu.Controllers
                     CardNumber = request.CardNumber,
                     EaseCardNum = msg.CardNum,
                     Amount = amount,
-                    Gateway = request.Gateway,
+                    Gateway = easebuzzGateway.Easebuzz1 == true ? "Easebuzz1" : "Easebuzz2",
                     BankName = bankName,
                     CardBrand = cardBrand,
                     IsCorporate = cardType,
