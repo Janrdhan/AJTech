@@ -870,5 +870,60 @@ namespace SrrEdu.Controllers
             });
         }
 
+        [HttpGet]
+        public IActionResult GetInvoiceDetails([FromQuery] string txn)
+        {
+            if (string.IsNullOrWhiteSpace(txn) || txn != "TXN0987654321")
+            {
+                return NotFound(new { Message = "Invoice not found" });
+            }
+
+            var invoice = new
+            {
+                InvoiceNo = "CC/INV/2025/001",
+                Date = "08-Aug-2025",
+                TransactionId = txn,
+                From = new
+                {
+                    Name = "XYZ Payment Solutions Pvt. Ltd.",
+                    Address = "123, MG Road, Bengaluru - 560001",
+                    GSTIN = "29ABCDE1234F1Z5"
+                },
+                To = new
+                {
+                    Name = "Mr. Ajay Kumar",
+                    Address = "Vavilapally, Karimnagar, Telangana – 505001",
+                    GSTIN = "[Enter GSTIN]"
+                },
+                LineItems = new[] {
+                new { SNo = 1, Service = "Credit Card Bill Payment Fee", HsnSac = "997158", Qty = 1, UnitPrice = 300.00m, Amount = 300.00m }
+            },
+                CGST = 27.00m,
+                SGST = 27.00m,
+                Total = 354.00m
+            };
+
+            return Ok(invoice);
+        }
+
+
+        [HttpGet]
+        public IActionResult ViewInvoice([FromQuery] string txn)
+        {
+            if (string.IsNullOrWhiteSpace(txn) || txn != "TXN0987654321")
+                return Content("Invoice not found");
+
+            // In real app, fetch from DB
+            var invoice = new
+            {
+                InvoiceNo = "CC/INV/2025/001",
+                Date = "08-Aug-2025",
+                TransactionId = txn,
+                Amount = 354.00m
+            };
+
+            return View(invoice);
+        }
+
     }
 }

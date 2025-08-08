@@ -1,0 +1,12 @@
+﻿@model dynamic
+@{
+    ViewData["Title"] = "Invoice Details";
+}
+<div style="font-family: Arial; padding: 20px;">
+    <h2>Invoice Details</h2>
+    <p><strong>Invoice No:</strong> @Model.InvoiceNo</p>
+    <p><strong>Date:</strong> @Model.Date</p>
+    <p><strong>Transaction ID:</strong> @Model.TransactionId</p>
+    <p><strong>Total Amount:</strong> ₹@Model.Amount</p>
+    <p>This page is displayed when someone scans the QR code in your PDF.</p>
+</div>
