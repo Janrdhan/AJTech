@@ -761,7 +761,7 @@ namespace SrrEdu.Controllers
             {
                 var isCredit = t.Mode == "PayIn" || t.Mode == "Refund";
                 var payIn = payinTransections.FirstOrDefault(p => p.EasePayId == t.TxnId);
-                var payOut = payOutTransections.FirstOrDefault(p => p.PayOutId == t.TxnId);
+                var payOut = t.Mode == "CC Bill" ? payOutTransections.FirstOrDefault(p => p.PayOutId == t.TxnId) : payOutTransections.FirstOrDefault(p => p.RefId == t.TxnId); 
 
                 string status;
                 if (t.Mode == "PayIn")
