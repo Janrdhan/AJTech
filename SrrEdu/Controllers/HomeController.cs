@@ -519,7 +519,7 @@ namespace SrrEdu.Controllers
 
 
         [HttpPost]
-        public async Task<JsonResult> EbuzzIntiatePayment(int amount, string cardnumber, string selectedgateway = null, string phone=null)
+        public async Task<JsonResult> EbuzzIntiatePayment(int amount, string cardnumber, string selectedgateway = null, string phone=null, string cardHolderName = null, string cardHolderNumber = null)
         {
 
             var userDetails = await _context.payManUsers
@@ -556,8 +556,8 @@ namespace SrrEdu.Controllers
                 TxnId = trnsOrderId,
                 Amount = amount.ToString(),
                 ProductInfo = "SRR EDU",
-                FirstName = selectedgateway,
-                Phone= phone,
+                FirstName = cardHolderName == null ? userDetails.FirstName : cardHolderName,
+                Phone= cardHolderNumber == null ? phone : cardHolderNumber,
                 Email = cardnumber,
                 Udf1 = "",
                 Udf2 = "",
