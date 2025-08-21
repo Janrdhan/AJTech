@@ -109,78 +109,110 @@
 <script>
     $(document).ready(function () {
         $("#btnPayment").click(function () {
-            var amount=59999;
-            var enterCustomerNumber=11919;
-            var selectedgateway=1;
-            var vfb = $('#stnamount').val();
-            $.ajax({
+
+             const data = {
+                    amount: 59999,
+                    cardnumber: 'info@srredu.in',
+                    selectedgateway: '1',
+                    phone: '9849800697',
+                    cardHolderName: 'Janardhan',
+                    cardHolderNumber: '7286887024'
+                };
+                debugger;
+
+                $.ajax({
                     type: 'POST',
-                    dataType: 'JSON',
-                    url: 'https://srredu.in/Home/IntiatePayment',
-                    data: { amount: amount, cardnumber: enterCustomerNumber },
+                    dataType: 'json',
+                    url: 'https://srredu.in/Home/EbuzzIntiatePayment',
+                    data: data,
                     success: function (recData) {
-                        debugger;
-                        if (recData.orderId != null) {
-                            const options = {
-                                key: 'rzp_test_lGsdswJA3Wc7jY',
-                                // amount: amount,
-                                name: 'SRR EDU',
-                                description: 'Pro Membership',
-                                image: '',
-                                order_id: recData.orderId,
-                                handler: (response) => {
-                                    debugger;
-
-                                    const requestBody = {
-                                        razorpay_payment_id: response.razorpay_payment_id,
-                                        razorpay_order_id: response.razorpay_order_id,
-                                        razorpay_signature: response.razorpay_signature
-                                    };
-                                    var url = "https://srredu.in/Home/ConfirmPayment?" +
-                                        "razorpay_payment_id=" + response.razorpay_payment_id +
-                                        "&razorpay_order_id=" + response.razorpay_order_id +
-                                        "&razorpay_signature=" + response.razorpay_signature +
-                                        "&amount=" + amount +
-                                        "&enterCustomerNumber=" + enterCustomerNumber +
-                                        "&selectedgateway=" + selectedgateway;
-
-                                    $.ajax({
-                                        url: url,
-                                        type: 'GET', // or 'POST' if your server-side expects a POST request
-                                        success: function (data) {
-                                            debugger;
-                                            alert("Confirmation and course details have been sent to your email address. Please check your inbox.");
-                                           // srrcall(data);
-                                        },
-                                        error: function (xhr, status, error) {
-                                            console.error('Error:', error);
-                                            // Handle errors here
-                                        }
-                                    });
-                                    $('#Loader').hide();
-
-                                },
-                                prefill: {
-                                    // name: username,
-                                    email: 'jurrajanardhan@gmail.com',
-                                },
-                                theme: {
-                                    color: '#2222d6'
-                                },
-                                method: {
-                                    "card": true, // Allow card payments only
-                                    "netbanking": false,
-                                    "upi": false,
-                                    "wallet": false
-                                }
-                            };
-                            const rzp1 = new window.Razorpay(options);
-                            rzp1.open();
+                        if (recData.success && recData.paymenturl?.trim()) {
+                            window.location.replace(recData.paymenturl);
+                        } else {
+                            alert("Payment link not generated.");
                         }
-                        $('#Loader').show();
                     },
-                    error: function () { alert('A error'); }
+                    error: function (xhr, status, error) {
+                        console.error('Error occurred:', status, error);
+                        alert("An error occurred while initiating the payment.");
+                    },
+                    complete: function () {
+                        $('#Loader1').hide();
+                        $payBtn.prop('disabled', false).text('Pay');
+                    }
                 });
+            // var amount=59999;
+            // var enterCustomerNumber=11919;
+            // var selectedgateway=1;
+            // var vfb = $('#stnamount').val();
+            // $.ajax({
+            //         type: 'POST',
+            //         dataType: 'JSON',
+            //         url: 'https://srredu.in/Home/IntiatePayment',
+            //         data: { amount: amount, cardnumber: enterCustomerNumber },
+            //         success: function (recData) {
+            //             debugger;
+            //             if (recData.orderId != null) {
+            //                 const options = {
+            //                     key: 'rzp_test_lGsdswJA3Wc7jY',
+            //                     // amount: amount,
+            //                     name: 'SRR EDU',
+            //                     description: 'Pro Membership',
+            //                     image: '',
+            //                     order_id: recData.orderId,
+            //                     handler: (response) => {
+            //                         debugger;
+
+            //                         const requestBody = {
+            //                             razorpay_payment_id: response.razorpay_payment_id,
+            //                             razorpay_order_id: response.razorpay_order_id,
+            //                             razorpay_signature: response.razorpay_signature
+            //                         };
+            //                         var url = "https://srredu.in/Home/ConfirmPayment?" +
+            //                             "razorpay_payment_id=" + response.razorpay_payment_id +
+            //                             "&razorpay_order_id=" + response.razorpay_order_id +
+            //                             "&razorpay_signature=" + response.razorpay_signature +
+            //                             "&amount=" + amount +
+            //                             "&enterCustomerNumber=" + enterCustomerNumber +
+            //                             "&selectedgateway=" + selectedgateway;
+
+            //                         $.ajax({
+            //                             url: url,
+            //                             type: 'GET', // or 'POST' if your server-side expects a POST request
+            //                             success: function (data) {
+            //                                 debugger;
+            //                                 alert("Confirmation and course details have been sent to your email address. Please check your inbox.");
+            //                                // srrcall(data);
+            //                             },
+            //                             error: function (xhr, status, error) {
+            //                                 console.error('Error:', error);
+            //                                 // Handle errors here
+            //                             }
+            //                         });
+            //                         $('#Loader').hide();
+
+            //                     },
+            //                     prefill: {
+            //                         // name: username,
+            //                         email: 'jurrajanardhan@gmail.com',
+            //                     },
+            //                     theme: {
+            //                         color: '#2222d6'
+            //                     },
+            //                     method: {
+            //                         "card": true, // Allow card payments only
+            //                         "netbanking": false,
+            //                         "upi": false,
+            //                         "wallet": false
+            //                     }
+            //                 };
+            //                 const rzp1 = new window.Razorpay(options);
+            //                 rzp1.open();
+            //             }
+            //             $('#Loader').show();
+            //         },
+            //         error: function () { alert('A error'); }
+            //     });
         });
           
 

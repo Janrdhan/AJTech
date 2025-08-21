@@ -40,6 +40,39 @@ namespace SrrEdu.Controllers
             return View();
         }
 
+        public IActionResult GetAI(string courseName, string amount = null)
+        {
+            // Default course name
+            ViewBag.CourseName = courseName ?? "Generative AI & Machine Learning Engineer";
+
+            // Convert amount to decimal
+            decimal courseFee = 0;
+            if (!string.IsNullOrEmpty(amount))
+            {
+                decimal.TryParse(amount, out courseFee);
+            }
+
+            // Apply 10% discount
+            decimal discount = (courseFee * 10) / 100;
+            decimal discountedAmount = courseFee - discount;
+
+            // Apply GST 18%
+            decimal gst = (discountedAmount * 18) / 100;
+
+            // Final amount
+            decimal finalAmount = discountedAmount + gst;
+
+            // Pass to View
+            ViewBag.CourseFee = courseFee;
+            ViewBag.Discount = discount;
+            ViewBag.DiscountedAmount = discountedAmount;
+            ViewBag.GST = gst;
+            ViewBag.FinalAmount = finalAmount;
+
+            return View();
+        }
+
+
         public IActionResult Privacy()
         {
             return View();
@@ -207,8 +240,17 @@ namespace SrrEdu.Controllers
                     ViewBag.ApiResponse = apiResponse;
                 }
             }
+            if (paymentResponse.Msg[0].Email == "info@srredu.in")
+            {
+               return RedirectToAction("srreduStatus", "Home");
+            }
 
             return View(paymentResponse);
+        }
+
+        public IActionResult srreduStatus()
+        {
+            return View();
         }
 
         public async Task<ActionResult> EbuzzPaymentSuccess1(string txtId = null)
