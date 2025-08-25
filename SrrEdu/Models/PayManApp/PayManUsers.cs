@@ -34,7 +34,7 @@
         public string? WedPWD { get; set; }
         public bool? Web { get; set; }
         public bool? App { get; set; }
-        public string? BiilAvenueAgentId { get; set; }
+        public string? BillAvenueAgentId { get; set; }
         public string? BillAvenueAgentName { get; set; }
     }
     

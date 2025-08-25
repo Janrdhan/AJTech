@@ -397,7 +397,7 @@ namespace SrrEdu.Migrations
                     b.Property<bool?>("App")
                         .HasColumnType("bit");
 
-                    b.Property<string>("BiilAvenueAgentId")
+                    b.Property<string>("BillAvenueAgentId")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("BillAvenueAgentName")
