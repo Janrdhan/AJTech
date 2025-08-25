@@ -60,6 +60,46 @@ namespace SrrEdu.Migrations
                     b.ToTable("aadharDetails");
                 });
 
+            modelBuilder.Entity("SrrEdu.Models.PayManApp.BillAvenueCreditCardBillers", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("InsertedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool?>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("PaymentModes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("blr_alias_name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("blr_category_name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("blr_coverage")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("blr_id")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("blr_name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("blr_response")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("billAvenueCreditCardBillers");
+                });
+
             modelBuilder.Entity("SrrEdu.Models.PayManApp.PayManBeneficiaryAccounts", b =>
                 {
                     b.Property<Guid>("Id")
@@ -119,6 +159,9 @@ namespace SrrEdu.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<bool?>("BillAvenue")
+                        .HasColumnType("bit");
+
                     b.Property<bool?>("CcBill")
                         .HasColumnType("bit");
 
@@ -136,6 +179,9 @@ namespace SrrEdu.Migrations
 
                     b.Property<string>("GatewayName")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("InstantPay")
+                        .HasColumnType("bit");
 
                     b.Property<int?>("MinBalanceAvl")
                         .HasColumnType("int");
@@ -350,6 +396,12 @@ namespace SrrEdu.Migrations
 
                     b.Property<bool?>("App")
                         .HasColumnType("bit");
+
+                    b.Property<string>("BiilAvenueAgentId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BillAvenueAgentName")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool?>("CCBill")
                         .HasColumnType("bit");

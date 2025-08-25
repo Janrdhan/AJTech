@@ -19,6 +19,8 @@
         public bool? PayIn { get; set; }
         public bool? PayOut { get; set; }
         public bool? CcBill { get; set; }
-            
+        public bool? InstantPay { get; set; }
+        public bool? BillAvenue { get; set; }
+
     }
 }

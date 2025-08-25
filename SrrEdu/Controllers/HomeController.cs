@@ -56,17 +56,17 @@ namespace SrrEdu.Controllers
             decimal discount = (courseFee * 10) / 100;
             decimal discountedAmount = courseFee - discount;
 
-            // Apply GST 18%
-            decimal gst = (discountedAmount * 18) / 100;
+            //// Apply GST 18%
+            //decimal gst = (discountedAmount * 18) / 100;
 
             // Final amount
-            decimal finalAmount = discountedAmount + gst;
+            decimal finalAmount = discountedAmount; //+ gst;
 
             // Pass to View
             ViewBag.CourseFee = courseFee;
             ViewBag.Discount = discount;
             ViewBag.DiscountedAmount = discountedAmount;
-            ViewBag.GST = gst;
+            //ViewBag.GST = gst;
             ViewBag.FinalAmount = finalAmount;
 
             return View();
@@ -564,14 +564,14 @@ namespace SrrEdu.Controllers
         public async Task<JsonResult> EbuzzIntiatePayment(int amount, string cardnumber, string selectedgateway = null, string phone=null, string cardHolderName = null, string cardHolderNumber = null)
         {
 
-            var userDetails = await _context.payManUsers
-                .Where(t => t.Phone == phone)
-                .FirstOrDefaultAsync();
+            //var userDetails = await _context.payManUsers
+            //    .Where(t => t.Phone == phone)
+            //    .FirstOrDefaultAsync();
 
-            if (userDetails == null)
-            {
-                return Json(new { Success = false, Message = "Payment initiation failed" });
-            }
+            //if (userDetails == null)
+            //{
+            //    return Json(new { Success = false, Message = "Payment initiation failed" });
+            //}
 
             var gateWayDetails = await _context.payManGateways.FirstOrDefaultAsync();
 
@@ -598,7 +598,7 @@ namespace SrrEdu.Controllers
                 TxnId = trnsOrderId,
                 Amount = amount.ToString(),
                 ProductInfo = "SRR EDU",
-                FirstName = cardHolderName == null ? userDetails.FirstName : cardHolderName,
+                FirstName = cardHolderName == null ? "Test" : cardHolderName,
                 Phone= cardHolderNumber == null ? phone : cardHolderNumber,
                 Email = cardnumber,
                 Udf1 = "",

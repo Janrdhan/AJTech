@@ -18,5 +18,6 @@ namespace SrrEdu.Data
         public DbSet<PayManBeneficiaryAccounts> payManBeneficiaryAccounts { get; set; }
 
         public DbSet<PayManHistory> payManHistories { get; set; }
+        public DbSet<BillAvenueCreditCardBillers> billAvenueCreditCardBillers { get; set; }
     }
 }

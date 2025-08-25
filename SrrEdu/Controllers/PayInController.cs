@@ -678,7 +678,8 @@ namespace SrrEdu.Controllers
                     t.PayoutCommission,
                     CreatedDate = t.DateTime.HasValue ? t.DateTime.Value.ToString("yyyy-MM-ddTHH:mm:ssZ") : "NA",
                     t.Status,
-                    t.Result
+                    t.Result,
+                    t.PayOutType
                 })
                 .ToList();
 
