@@ -86,14 +86,17 @@ namespace SrrEdu.Controllers
                 FirstName = model.FirstName,
                 LastName = model.LastName,
                 Email = model.Email,
-                Margin = "",
+                Margin = "1.42",
                 UserPin = GenerateRandomPIN(6),
-                CustomerType = "",
+                CustomerType = "new",
                 IsActive = true,
                 PayIn = false,
                 PayOut = false,
-                CCBill = false,
-                OtpLoginEnabled = false
+                CCBill = true,
+                OtpLoginEnabled = false,
+                App=true,
+                Web=true,
+                WedPWD="Welcome"
             };
 
             _context.payManUsers.Add(newDetails);
@@ -121,6 +124,27 @@ namespace SrrEdu.Controllers
             var userDetails = await _context.payManUsers
                 .Where(u => u.Phone == request.Phone && u.IsActive == true)
                 .FirstOrDefaultAsync();
+            if(userDetails != null)
+            {
+                // Aadhaar check
+                var aadharDetails = await _context.aadharDetails
+                    .FirstOrDefaultAsync(t => t.Phone == request.Phone && t.Status == true);
+
+                if (aadharDetails != null)
+                {
+                    var adharDocuments = await _context.userDocuments
+                        .Where(t => t.Phone == request.Phone)
+                        .Select(t => t.UserId)
+                        .FirstOrDefaultAsync();
+
+                    userDetails.IsAadherVerified = adharDocuments != null;
+                }
+                else
+                {
+                    userDetails.IsAadherVerified = false;
+                }
+
+            }
 
             if (userDetails == null)
             {
