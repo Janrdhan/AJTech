@@ -96,9 +96,9 @@ namespace SrrEdu.Controllers
                     Status = "Success"
                 };
             }
-            else if (mode == "PayOut")
+            else if (mode == "PayOut" || mode == "CC Bill")
             {
-                var payOut = await _context.payManPayOuts.FirstOrDefaultAsync(t => t.PayOutId == txnId);
+                var payOut = await _context.payManPayOuts.FirstOrDefaultAsync(t => t.PayOutId == txnId || t.RefId == txnId);
                 if (payOut == null) return NotFound(new { message = "Transaction not found" });
 
                 transaction = new TransactionResponseApp
