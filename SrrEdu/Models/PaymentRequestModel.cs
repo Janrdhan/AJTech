@@ -23,6 +23,7 @@ namespace SrrEdu.Models
         public string Udf10 { get; set; }
         public string Salt { get; set; }
         public string Hash { get; set; } // Added missing Hash property
+        public string CritCardNum {  get; set; }
     }
 
     public class PaymentViewModel
@@ -36,6 +37,9 @@ namespace SrrEdu.Models
     {
         public bool Status { get; set; }
         public List<TransactionDetails> Msg { get; set; }
+        public string CardholderName {  get; set; }
+        public string CardholderCrditCardNumber { get; set; }
+        public string phonecord {  get; set; }
     }
 
     public class TransactionDetails

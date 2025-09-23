@@ -22,5 +22,9 @@
         public bool? Status {  get; set; }
         public string? Result { get; set; }
         public string? Device {  get; set; }
+
+        public string? CreditCardHolderName { get; set; }
+        public string? CreditCardHolderNum { get; set; }
+        public string? CardholderMobileNo { get; set; }
     }
 }

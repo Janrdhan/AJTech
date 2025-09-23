@@ -114,6 +114,47 @@ namespace SrrEdu.Controllers
         }
 
         [HttpPost]
+        public async Task<IActionResult> FastTrackRegister([FromBody] UserRegistrationModel model)
+        {
+            if (string.IsNullOrWhiteSpace(model.Phone) || model.Phone.Length != 10)
+                return BadRequest(new { success = false, message = "Invalid phone number." });
+
+
+            var newDetails = new PayManUsers
+            {
+                Phone = model.Phone,
+                FirstName = model.FirstName,
+                LastName = model.LastName,
+                Email = model.Email,
+                Margin = "1.42",
+                UserPin = GenerateRandomPIN(6),
+                CustomerType = "new",
+                IsActive = true,
+                PayIn = false,
+                PayOut = false,
+                CCBill = true,
+                OtpLoginEnabled = false,
+                App = true,
+                Web = true,
+                WedPWD = model.Password
+            };
+
+            _context.payManUsers.Add(newDetails);
+            await _context.SaveChangesAsync();
+
+            var body = HTMLTemp2(newDetails.UserPin);
+            SendEmail(newDetails.Email, "Welcome to Payman! Your Account is Ready", body);
+
+            return Ok(new
+            {
+                success = true,
+                message = "Registration successful.",
+                user = model
+            });
+        }
+
+
+        [HttpPost]
         public async Task<IActionResult> Login([FromBody] LoginRequest1 request)
         {
             if (string.IsNullOrWhiteSpace(request.Phone))

@@ -189,7 +189,7 @@ namespace SrrEdu.Controllers
             }
         }
 
-        public async Task<ActionResult> EbuzzPaymentSuccess(string txtId = null)
+        public async Task<ActionResult> EbuzzPaymentSuccess(string txtId = null, string card = null, string name = null, string phonecord = null)
         {
             //var key = "LON4M5HEY"; // Your API Key
             //var salt = "WANNC3KTX"; // Your API Keysalt
@@ -238,6 +238,9 @@ namespace SrrEdu.Controllers
 
                     // Optionally, you can pass the response to the view
                     ViewBag.ApiResponse = apiResponse;
+                    paymentResponse.CardholderCrditCardNumber = card;
+                    paymentResponse.CardholderName = name;
+                    paymentResponse.phonecord = phonecord;
                 }
             }
             if (paymentResponse.Msg[0].Email == "info@srredu.in")
@@ -408,7 +411,7 @@ namespace SrrEdu.Controllers
             { "amount", requestModel.Amount },
             { "productinfo", requestModel.ProductInfo },
             { "furl", $"https://srredu.in/Home/EbuzzPaymentFailure?txtId={requestModel.TxnId}" },
-            { "surl", $"https://srredu.in/Home/EbuzzPaymentSuccess?txtId={requestModel.TxnId}" },
+            { "surl", $"https://srredu.in/Home/EbuzzPaymentSuccess?txtId={requestModel.TxnId}&card={requestModel.CritCardNum}&name={requestModel.FirstName}&phonecord={requestModel.Phone}" },
             { "phone", requestModel.Phone },
             { "firstname", requestModel.FirstName },
             { "email", requestModel.Email },
@@ -561,7 +564,7 @@ namespace SrrEdu.Controllers
 
 
         [HttpPost]
-        public async Task<JsonResult> EbuzzIntiatePayment(int amount, string cardnumber, string selectedgateway = null, string phone=null, string cardHolderName = null, string cardHolderNumber = null)
+        public async Task<JsonResult> EbuzzIntiatePayment(int amount, string cardnumber, string selectedgateway = null, string phone=null, string cardHolderName = null, string cardHolderNumber = null, string critCardNumber = null)
         {
 
             //var userDetails = await _context.payManUsers
@@ -598,9 +601,9 @@ namespace SrrEdu.Controllers
                 TxnId = trnsOrderId,
                 Amount = amount.ToString(),
                 ProductInfo = "SRR EDU",
-                FirstName = cardHolderName == null ? "Test" : cardHolderName,
-                Phone= cardHolderNumber == null ? phone : cardHolderNumber,
-                Email = cardnumber,
+                FirstName = cardHolderName.Trim() == null ? "Test" : cardHolderName.Trim(),
+                Phone= cardHolderNumber.Trim() == null ? phone : cardHolderNumber.Trim(),
+                Email = cardnumber.Trim(),
                 Udf1 = "",
                 Udf2 = "",
                 Udf3 = "",
@@ -612,7 +615,8 @@ namespace SrrEdu.Controllers
                 Udf9 = "",
                 Udf10 = "",
                 //Salt = "WANNC3KTX"
-                Salt = clientSalt
+                Salt = clientSalt,
+                CritCardNum = critCardNumber.Trim()
             };
 
             paymentRequest.Hash = GenerateHash(paymentRequest);

@@ -100,6 +100,36 @@ namespace SrrEdu.Migrations
                     b.ToTable("billAvenueCreditCardBillers");
                 });
 
+            modelBuilder.Entity("SrrEdu.Models.PayManApp.PayInProfiles", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Mobile")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserPhone")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("payInProfiles");
+                });
+
             modelBuilder.Entity("SrrEdu.Models.PayManApp.PayManBeneficiaryAccounts", b =>
                 {
                     b.Property<Guid>("Id")
@@ -277,8 +307,17 @@ namespace SrrEdu.Migrations
                     b.Property<string>("CardNumber")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("CardholderMobileNo")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime?>("Created")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("CreditCardHolderName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CreditCardHolderNum")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Device")
                         .HasColumnType("nvarchar(max)");
