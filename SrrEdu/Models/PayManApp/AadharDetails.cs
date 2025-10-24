@@ -13,4 +13,12 @@
         public bool? Status { get; set; }
         public DateTime? Created { get; set; }
     }
+    public class SignedDocument
+    {
+        public int Id { get; set; }
+        public string UserId { get; set; }
+        public byte[] DocumentData { get; set; }
+        public string SigningDetails { get; set; }
+    }
+
 }

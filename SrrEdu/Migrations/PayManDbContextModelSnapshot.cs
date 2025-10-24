@@ -106,6 +106,9 @@ namespace SrrEdu.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("CardNumber")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
@@ -205,6 +208,12 @@ namespace SrrEdu.Migrations
                         .HasColumnType("bit");
 
                     b.Property<int?>("EasebuzzGatewayEnableAmount")
+                        .HasColumnType("int");
+
+                    b.Property<bool?>("Edu")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("EduEnableAmount")
                         .HasColumnType("int");
 
                     b.Property<string>("GatewayName")
@@ -451,6 +460,9 @@ namespace SrrEdu.Migrations
                     b.Property<string>("CustomerType")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool?>("EduCashfree")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Email")
                         .HasColumnType("nvarchar(max)");
 
@@ -477,6 +489,9 @@ namespace SrrEdu.Migrations
 
                     b.Property<decimal?>("MasterMarigin")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool?>("OpenMoney")
+                        .HasColumnType("bit");
 
                     b.Property<DateTime?>("OtpGeneratedAt")
                         .HasColumnType("datetime2");
@@ -511,6 +526,31 @@ namespace SrrEdu.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("payManUsers");
+                });
+
+            modelBuilder.Entity("SrrEdu.Models.PayManApp.SignedDocument", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<byte[]>("DocumentData")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("SigningDetails")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("signedDocument");
                 });
 
             modelBuilder.Entity("SrrEdu.Models.PayManApp.UserDocuments", b =>

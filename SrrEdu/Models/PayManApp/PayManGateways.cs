@@ -21,6 +21,8 @@
         public bool? CcBill { get; set; }
         public bool? InstantPay { get; set; }
         public bool? BillAvenue { get; set; }
+        public bool? Edu { get; set; }
+        public int? EduEnableAmount { get; set; }
 
     }
 }

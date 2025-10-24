@@ -36,6 +36,8 @@
         public bool? App { get; set; }
         public string? BillAvenueAgentId { get; set; }
         public string? BillAvenueAgentName { get; set; }
+        public bool? OpenMoney { get; set; }
+        public bool? EduCashfree { get; set; }
     }
     
 
