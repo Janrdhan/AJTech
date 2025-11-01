@@ -100,6 +100,30 @@ namespace SrrEdu.Migrations
                     b.ToTable("billAvenueCreditCardBillers");
                 });
 
+            modelBuilder.Entity("SrrEdu.Models.PayManApp.Gateways", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("App")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("GatewayName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Web")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("gateways");
+                });
+
             modelBuilder.Entity("SrrEdu.Models.PayManApp.PayInProfiles", b =>
                 {
                     b.Property<Guid>("Id")

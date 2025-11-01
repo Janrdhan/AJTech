@@ -25,4 +25,5 @@
         public int? EduEnableAmount { get; set; }
 
     }
+
 }

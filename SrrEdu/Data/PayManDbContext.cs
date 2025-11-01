@@ -22,5 +22,6 @@ namespace SrrEdu.Data
         public DbSet<PayInProfiles> payInProfiles { get; set; }
 
         public DbSet<SignedDocument> signedDocument { get; set; }
+        public DbSet<Gateways> gateways { get; set; }
     }
 }
