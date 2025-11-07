@@ -163,7 +163,7 @@ namespace SrrEdu.Controllers
             }
 
             var userDetails = await _context.payManUsers
-                .Where(u => u.Phone == request.Phone && u.IsActive == true)
+                .Where(u => u.Phone == request.Phone && u.IsActive == true && u.App == true)
                 .FirstOrDefaultAsync();
             if(userDetails != null)
             {
@@ -672,27 +672,38 @@ namespace SrrEdu.Controllers
                 return BadRequest(new { status = "error", message = "Invalid data" });
             }
 
+            // Find the user in the database
             var result = await _context.payManUsers.FirstOrDefaultAsync(t => t.Id == request.Id);
-            result.CCBill = request.CCBill;
-            result.CustomerType = request.CustomerType;
-            result.IsActive = request.IsActive;
-            result.PayOut = request.PayOut;
-            result.PayIn = request.PayIn;
-            request.Email= request.Email;
-            request.LastName = request.LastName;
-            request.Phone = request.Phone;
-            request.FirstName = request.FirstName;
-              
-            _context.payManUsers.Update(result);
-           await _context.SaveChangesAsync();
 
-            if ((bool)result.IsActive)
+            if (result == null)
+            {
+                return NotFound(new { status = "error", message = "User not found" });
+            }
+
+            // ✅ Correctly update database entity fields
+            result.FirstName = request.FirstName;
+            result.LastName = request.LastName;
+            result.Email = request.Email;
+            result.Phone = request.Phone;
+            result.CustomerType = request.CustomerType;
+            result.Margin = request.Margin;
+            result.IsActive = request.IsActive;
+            result.PayIn = request.PayIn;
+            result.PayOut = request.PayOut;
+            result.CCBill = request.CCBill;
+
+            // Save changes
+            _context.payManUsers.Update(result);
+            await _context.SaveChangesAsync();
+
+            // Response based on Active flag
+            if (result.IsActive ?? false)
             {
                 return Ok(new { status = "success", message = "User updated successfully" });
             }
             else
             {
-                return BadRequest(new { status = "error", message = "" });
+                return Ok(new { status = "success", message = "User deactivated successfully" });
             }
         }
 

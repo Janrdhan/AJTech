@@ -493,7 +493,10 @@ namespace SrrEdu.Controllers
                     Created = istTime,
                     Status = msg.Status == "success",
                     Result = msg.Status,
-                    Device = "Mobile"
+                    Device = "Mobile",
+                    CreditCardHolderNum = request.CreditCardNum == null ? "N/A" : request.CreditCardNum,
+                    CreditCardHolderName = request.CreditCardHolderName == null ? "N/A" : request.CreditCardHolderName,
+                    CardholderMobileNo = request.CardholderMobileNo == null ? "N/A" : request.CardholderMobileNo,
                 };
 
                 _context.payManPayIns.Add(payIn);
