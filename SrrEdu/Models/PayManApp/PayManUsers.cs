@@ -38,6 +38,7 @@
         public string? BillAvenueAgentName { get; set; }
         public bool? OpenMoney { get; set; }
         public bool? EduCashfree { get; set; }
+        public bool? IsAgreement {  get; set; }
     }
     
 
