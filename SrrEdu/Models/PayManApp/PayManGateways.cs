@@ -23,6 +23,8 @@
         public bool? BillAvenue { get; set; }
         public bool? Edu { get; set; }
         public int? EduEnableAmount { get; set; }
+        public bool? CsbbankPayout { get; set; }
+        public bool? PineLabPayout { get; set; }
 
     }
 

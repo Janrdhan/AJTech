@@ -225,6 +225,9 @@ namespace SrrEdu.Migrations
                     b.Property<DateTime?>("Created")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool?>("CsbbankPayout")
+                        .HasColumnType("bit");
+
                     b.Property<bool?>("Easebuzz1")
                         .HasColumnType("bit");
 
@@ -272,6 +275,9 @@ namespace SrrEdu.Migrations
 
                     b.Property<int?>("PayoutCount")
                         .HasColumnType("int");
+
+                    b.Property<bool?>("PineLabPayout")
+                        .HasColumnType("bit");
 
                     b.Property<bool?>("RazorPay")
                         .HasColumnType("bit");

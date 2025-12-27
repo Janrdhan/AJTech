@@ -11,21 +11,26 @@
 
 <script>
     $(document).ready(function () {
+        debugger;
 
-        var status = "@Model.Msg[0].Status";  // Ensure it's treated as a string
-        var amount = parseInt("@Model.Msg[0].Amount");  // Keep as number (no quotes)
-        var cardnumber = "@Model.Msg[0].CardNum";
-        var cardType = "@Model.Msg[0].CardType";
-        var email = "@Model.Msg[0].Email";
-        var TransectionId = "@Model.Msg[0].TxnId";
-        var EasepayId = "@Model.Msg[0].EasePayId";
+        var status = "@(Model.Msg?[0]?.Status ?? "")";
+        var amount = parseInt("@(Model.Msg?[0]?.Amount ?? "0")");
+        var cardnumber = "@(Model.Msg?[0]?.CardNum ?? "")";
+        var cardType = "@(Model.Msg?[0]?.CardDetails?.IsCorporate ?? "")";
+        var email = "@(Model.Msg?[0]?.Email ?? "")";
+        var TransectionId = "@(Model.Msg?[0]?.TxnId ?? "")";
+        var EasepayId = "@(Model.Msg?[0]?.EasePayId ?? "")";
 
-        var BankName = "@Model.Msg[0].CardDetails.BankName";
-        var CardBrand = "@Model.Msg[0].CardDetails.CardBrand";
-        console.log("@Model.Msg[0]");// Ensure it's treated as a string
+        var BankName = "@(Model.Msg?[0]?.CardDetails?.BankName ?? "")";
+        var CardBrand = "@(Model.Msg?[0]?.CardDetails?.CardBrand ?? "")";
 
-        // Construct URL with parameters
-        var url = `https://paymanfintech.in/PayMan/EbuzzStatus?status=${encodeURIComponent(status)}&amount=${encodeURIComponent(amount)}&cardnumber=${encodeURIComponent(cardnumber)}&TransectionId=${encodeURIComponent(TransectionId)}&email=${encodeURIComponent(email)}&cardType=${encodeURIComponent(cardType)}&EasepayId=${encodeURIComponent(EasepayId)}&BankName=${encodeURIComponent(BankName)}&CardBrand=${encodeURIComponent(CardBrand)}`;
+        var CreditCardNum = "@(Model.CardholderCrditCardNumber ?? "")";
+        var CreditCardHolderName = "@(Model.CardholderName ?? "")";
+        var phonecord = "@(Model.phonecord ?? "")";
+
+        debugger;
+
+        var url = `https://paymanfintech.in/PayMan/EbuzzStatus?status=${encodeURIComponent(status)}&amount=${encodeURIComponent(amount)}&cardnumber=${encodeURIComponent(cardnumber)}&TransectionId=${encodeURIComponent(TransectionId)}&email=${encodeURIComponent(email)}&cardType=${encodeURIComponent(cardType)}&EasepayId=${encodeURIComponent(EasepayId)}&BankName=${encodeURIComponent(BankName)}&CardBrand=${encodeURIComponent(CardBrand)}&CreditCardNum=${encodeURIComponent(CreditCardNum)}&CreditCardHolderName=${encodeURIComponent(CreditCardHolderName)}&CardholderMobileNo=${encodeURIComponent(phonecord)}`;
 
         // Redirect to the new URL
         window.location.href = url;
