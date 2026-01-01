@@ -39,6 +39,7 @@
         public bool? OpenMoney { get; set; }
         public bool? EduCashfree { get; set; }
         public bool? IsAgreement {  get; set; }
+        public bool? Easebuzz { get; set; }
     }
     
 

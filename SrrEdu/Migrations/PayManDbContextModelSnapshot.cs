@@ -490,6 +490,9 @@ namespace SrrEdu.Migrations
                     b.Property<string>("CustomerType")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool?>("Easebuzz")
+                        .HasColumnType("bit");
+
                     b.Property<bool?>("EduCashfree")
                         .HasColumnType("bit");
 
