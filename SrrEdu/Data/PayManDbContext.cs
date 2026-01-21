@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Razorpay.Api.Errors;
+using SrrEdu.Models.APP;
 using SrrEdu.Models.PayManApp;
 
 namespace SrrEdu.Data
@@ -23,5 +24,20 @@ namespace SrrEdu.Data
 
         public DbSet<SignedDocument> signedDocument { get; set; }
         public DbSet<Gateways> gateways { get; set; }
+
+
+        //new system models
+
+        public DbSet<AppUser> AppUser { get; set; }
+        public DbSet<OtpLog> OtpLogs { get; set; }
+
+        public DbSet<RefreshToken> RefreshToken { get; set; }
+        public DbSet<PMUsers> pMUsers { get; set; }
+        public DbSet<AadharKycDetails> aadharKycDetails { get; set; }
+        public DbSet<PanDetails> panDetails { get; set; }
+        public DbSet<AadharDocument> aadharDocuments { get; set; }
+        public DbSet<UserLookUp> userLookUps { get; set; }
+        public DbSet<PaymanLookUp> paymanLookUps { get; set; }
+
     }
 }
