@@ -1,0 +1,598 @@
+﻿@{
+    ViewData["Title"] = "Course Details";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+    .curriculum-section {
+        background: #f0f8ff;
+        padding: 40px;
+        border-radius: 20px;
+        margin-top: 30px;
+    }
+
+    .curriculum-title {
+        background: #0d1b3e;
+        color: #fff;
+        padding: 15px;
+        border-radius: 12px;
+        font-size: 1.8rem;
+        font-weight: bold;
+    }
+
+    .session-info {
+        background: #d6ebff;
+        padding: 15px;
+        border-radius: 12px;
+        margin: 20px 0;
+        font-size: 1rem;
+    }
+
+        .session-info i {
+            color: #0d6efd;
+            margin-right: 10px;
+        }
+
+    .module-card {
+        background: #fff;
+        border-radius: 12px;
+        padding: 15px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+        .module-card span {
+            display: block;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        .module-card strong {
+            font-size: 1.1rem;
+        }
+
+    .section-title {
+        background: #0d1b3e;
+        color: #fff;
+        padding: 15px;
+        border-radius: 12px;
+        font-size: 1.5rem;
+        font-weight: bold;
+    }
+
+    .box-bg {
+        background: linear-gradient(180deg, #dff1ff, #f8fdff);
+        border-radius: 20px;
+        padding: 20px;
+    }
+
+    .instructor-card {
+        display: flex;
+        align-items: center;
+        padding: 15px;
+        background: #fff;
+        border-radius: 12px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+        .instructor-card img {
+            width: 80px;
+            height: 80px;
+            border-radius: 12px;
+            margin-right: 15px;
+        }
+
+    .icon-box {
+        text-align: center;
+        padding: 20px;
+    }
+
+        .icon-box i {
+            font-size: 2rem;
+            color: #0d6efd;
+        }
+
+        .icon-box p {
+            margin-top: 10px;
+            font-weight: 500;
+        }
+</style>
+
+<section style="background-color:#0a2a66; color:white; padding:60px 0;">
+    <div class="container d-flex flex-column flex-md-row align-items-center">
+        <div class="col-md-6">
+            <h6 class="text-warning fw-bold">MICRO DEGREE</h6>
+            <h1 class="fw-bold">@ViewBag.CourseName</h1>
+            <p>Become a professional @ViewBag.CourseName in just 12 weeks!</p>
+            <div class="mb-3 p-2 bg-primary text-white rounded" style="display:inline-block;">
+                Application closes on <strong>15 Apr 2026</strong>
+            </div>
+            <div class="d-flex gap-3 mt-3">
+                <a href="#courseSection" class="btn btn-outline-light">KNOW MORE</a>
+                <a href="#enrollSection" class="btn btn-primary">ENROLL NOW</a>
+            </div>
+            <p class="text-light mt-2">Seats Remaining: <strong>13</strong></p>
+        </div>
+        <div class="col-md-6 text-center">
+            <img src="~/images/md-landing-img.webp"  alt="Course Preview" class="img-fluid">
+        </div>
+    </div>
+</section>
+
+<section class="container text-center py-5">
+    <div class="row g-4">
+        <!-- Jobs Created -->
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 p-4">
+                <i class="bi bi-briefcase-fill text-warning display-5 mb-3"></i>
+                <h2 class="text-warning fw-bold">1M</h2>
+                <p class="text-muted mb-0">Jobs Created</p>
+            </div>
+        </div>
+
+        <!-- Salary Growth -->
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 p-4">
+                <i class="bi bi-graph-up-arrow text-warning display-5 mb-3"></i>
+                <h2 class="text-warning fw-bold">34%</h2>
+                <p class="text-muted mb-0">Y/Y Salary Growth</p>
+            </div>
+        </div>
+
+        <!-- Average Salary -->
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 p-4">
+                <i class="bi bi-currency-rupee text-warning display-5 mb-3"></i>
+                <h2 class="text-warning fw-bold">₹35 LAKH</h2>
+                <p class="text-muted mb-0">Average Salary Package</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<section class="container py-5" id="enrollSection">
+    <div class="row">
+        <!-- Left Side Features -->
+        <div class="col-md-7">
+            <h2 class="fw-bold mb-3">What is in it for you?</h2>
+            <p class="text-muted mb-4">Shape the future with @ViewBag.CourseName</p>
+            <div class="row">
+                <!-- Existing Features -->
+                <div class="col-md-4 text-center mb-4">
+                    <i class="bi bi-broadcast" style="font-size:40px; color:#007bff;"></i>
+                    <h6 class="mt-3 fw-bold"><span class="text-danger">●</span> Live Classes</h6>
+                    <p style="font-size:14px;">Attend 12 weeks of instructor-led live classes at the lowest price ever</p>
+                </div>
+                <div class="col-md-4 text-center mb-4">
+                    <i class="bi bi-folder2-open" style="font-size:40px; color:#007bff;"></i>
+                    <h6 class="mt-3 fw-bold">Projects & Case Studies</h6>
+                    <p style="font-size:14px;">Gain hands-on experience with real-world projects and case studies</p>
+                </div>
+                <div class="col-md-4 text-center mb-4">
+                    <i class="bi bi-award" style="font-size:40px; color:#007bff;"></i>
+                    <h6 class="mt-3 fw-bold">Verified Certificate</h6>
+                    <p style="font-size:14px;">Earn an industry-recognized certificate and kickstart your career</p>
+                </div>
+            </div>
+
+            <!-- New Features Row -->
+            <div class="row">
+                <div class="col-md-4 text-center mb-4">
+                    <i class="bi bi-camera-video" style="font-size:40px; color:#007bff;"></i>
+                    <h6 class="mt-3 fw-bold">Session Recordings</h6>
+                    <p style="font-size:14px;">Revisit older chapters anytime with recorded sessions</p>
+                </div>
+                <div class="col-md-4 text-center mb-4">
+                    <i class="bi bi-calendar-check" style="font-size:40px; color:#007bff;"></i>
+                    <h6 class="mt-3 fw-bold">Flexible Schedule</h6>
+                    <p style="font-size:14px;">Choose live classes from different cohorts that fit your availability</p>
+                </div>
+                <div class="col-md-4 text-center mb-4">
+                    <i class="bi bi-book" style="font-size:40px; color:#007bff;"></i>
+                    <h6 class="mt-3 fw-bold">Study Materials</h6>
+                    <p style="font-size:14px;">Access comprehensive study materials designed to enhance your learning experience</p>
+                </div>
+            </div>
+
+            <!-- Offer Section -->
+            <div class="mt-4 p-3 rounded" style="background: linear-gradient(90deg, #e0f3ff, #f8fcff); border: 1px solid #cce5ff;">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-center">
+                    <div>
+                        <strong>Grab your slot before the offer expires</strong>
+                        <p class="mb-0" style="font-size:14px;">
+                            Discount applicable for next
+                            <a href="#" class="text-primary fw-bold">10 candidates only</a>.
+                        </p>
+                    </div>
+                    <div class="text-center mt-3 mt-md-0">
+                        <span class="badge bg-danger me-2">limited time offer</span>
+                        <span class="badge bg-success">90% OFF</span>
+                        <div class="mt-2">
+                            <del class="text-muted">₹@ViewBag.CourseFee</del>
+                            <span class="fw-bold text-dark" style="font-size:24px;">₹@ViewBag.DiscountedAmount</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side Form -->
+        <div class="col-md-5">
+            <div class="p-4 bg-white shadow rounded">
+                <h5 class="fw-bold mb-3">Reserve your spot today!</h5>
+
+                <!-- Step Progress -->
+                <div class="d-flex align-items-center mb-4">
+                    <div class="rounded-circle bg-primary text-white d-flex justify-content-center align-items-center" style="width:30px; height:30px;">1</div>
+                    <div class="flex-fill border-top border-primary mx-2"></div>
+                    <div class="rounded-circle border border-primary text-primary d-flex justify-content-center align-items-center" style="width:30px; height:30px;">2</div>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <small class="fw-bold text-primary">Basic Info</small>
+                    <small class="fw-bold text-secondary">Select Offers</small>
+                </div>
+
+                <!-- Deadline Banner -->
+                <div class="bg-light border rounded p-2 text-center mb-3">
+                    <span>Application closes on: <strong class="text-primary">15 Apr 2026</strong></span>
+                    <p class="mb-0" style="font-size:13px;">Get instant access to pre-course material!</p>
+                </div>
+
+                <!-- Form Fields -->
+                <form id="userForm">
+                    <div class="mb-3">
+                        <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                        <input type="text" name="FullName" class="form-control" placeholder="Your full name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email <span class="text-danger">*</span></label>
+                        <input type="email" name="Email" class="form-control" placeholder="abc@gmail.com" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">WhatsApp Number <span class="text-danger">*</span></label>
+                        <input type="text" name="WhatsAppNumber" class="form-control" placeholder="Enter your number" required>
+                    </div>
+                    <button type="button" class="btn btn-primary w-100" id="nextBtn">Next</button>
+                </form>
+
+                @* <form asp-controller="Edu" asp-action="SubmitForm" method="post" id="userForm">
+                    <div class="mb-3">
+                        <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                        <input type="text" name="FullName" class="form-control" placeholder="Your full name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email <span class="text-danger">*</span></label>
+                        <input type="email" name="Email" class="form-control" placeholder="abc@gmail.com" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">WhatsApp Number <span class="text-danger">*</span></label>
+                        <input type="text" name="WhatsAppNumber" class="form-control" placeholder="Enter your number" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Next</button>
+                </form> *@
+
+
+                <div id="courseSummary" style="display:none;">
+                    <div class="card p-3">
+                        <h5>Total Course Fee</h5>
+                        <p>Course Fee: ₹@ViewBag.CourseFee</p>
+                        <p>Discount: ₹@ViewBag.DiscountedAmount</p>
+                        @* <p>GST: ₹@ViewBag.GST</p> *@
+                        <h4>Total: ₹@ViewBag.FinalAmount</h4>
+                        <button class="btn btn-success w-100" id="payBtn">Proceed to Pay</button>
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container my-5" id="courseSection">
+    <div class="row g-4">
+        <!-- Curriculum Section -->
+        <div class="col-lg-6">
+            <div class="container curriculum-section" id="curriculum">
+                <div class="curriculum-title">Curriculum</div>
+                <p class="text-muted mt-2">A Curriculum designed for your success</p>
+
+                <!-- Live Session Info -->
+                <div class="session-info">
+                    <p><i class="bi bi-calendar-week"></i> Sat - Sun (Weekends Only)</p>
+                    <p><i class="bi bi-clock"></i> Timing: 7:00 PM - 9:30 PM</p>
+                </div>
+
+                <!-- Modules -->
+                <div>
+                    <div class="module-card">
+                        <strong>Introduction to Business Analytics</strong>
+                        <span>Module 1</span>
+                        <small>Topics Covered: Business Analytics, Data-Driven Decision Making, ETL Overview</small>
+                    </div>
+                    <div class="module-card">
+                        <strong>Mastering Excel for Data Analytics</strong>
+                        <span>Module 2</span>
+                        <small>Topics Covered: Advanced Excel Features, Data Analysis Functions</small>
+                    </div>
+                    <div class="module-card">
+                        <strong>Power Query for Data Transformation</strong>
+                        <span>Module 3</span>
+                        <small>Topics Covered: ETL Processes, Data Cleaning, Power Query Basics</small>
+                    </div>
+                    <!-- Repeat for all modules -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Instructor Section -->
+        <div class="col-lg-6">
+            <div class="card mb-3 shadow-sm">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-person-badge"></i> Your Instructors</h5>
+                    <div class="d-flex mb-3">
+                        <i class="bi bi-person-circle display-6 text-primary me-3"></i>
+                        <div>
+                            <strong>Jone S</strong>
+                            <p class="mb-0">10+ Years, Sr Analyst<br>Manager, Tiger Analytics</p>
+                        </div>
+                    </div>
+                    <div class="d-flex">
+                        <i class="bi bi-person-circle display-6 text-primary me-3"></i>
+                        <div>
+                            <strong>Ram K</strong>
+                            <p class="mb-0">18+ Years, Sr. Manager<br>Deloitte</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tools Covered -->
+            <div class="card mb-3 shadow-sm">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-tools"></i> Tools Covered</h5>
+                    <p><i class="bi bi-bar-chart"></i> Tableau, Power BI, Excel, SQL, Python</p>
+                </div>
+            </div>
+
+            <!-- Course Includes -->
+            <div class="card mb-3 shadow-sm">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-check2-circle"></i> Course Includes</h5>
+                    <ul class="list-unstyled">
+                        <li><i class="bi bi-camera-video-fill text-primary"></i> LIVE Interactive Sessions</li>
+                        <li><i class="bi bi-journal-check text-success"></i> Quizzes, Assignments & Projects</li>
+                        <li><i class="bi bi-file-earmark-text text-warning"></i> Study Materials & Recordings</li>
+                        <li><i class="bi bi-award text-info"></i> Certificate</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Pre-requisites -->
+            <div class="card mb-3 shadow-sm">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-lightbulb"></i> Course Pre-requisites</h5>
+                    <ul class="list-unstyled">
+                        <li><i class="bi bi-dot"></i> Basic computer knowledge is required</li>
+                        <li><i class="bi bi-dot"></i> Beginners friendly</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Course Includes -->
+    <div class="row text-center mt-5">
+        <div class="section-title mb-3">Course Includes</div>
+        <div class="col-md-3 icon-box">
+            <i class="bi bi-laptop"></i>
+            <p>LIVE Interactive Sessions</p>
+        </div>
+        <div class="col-md-3 icon-box">
+            <i class="bi bi-check2-square"></i>
+            <p>Quizzes & Assignments</p>
+        </div>
+        <div class="col-md-3 icon-box">
+            <i class="bi bi-journal-text"></i>
+            <p>Study Materials</p>
+        </div>
+        <div class="col-md-3 icon-box">
+            <i class="bi bi-award"></i>
+            <p>Certificate</p>
+        </div>
+    </div>
+
+    <!-- Course Pre-requisites -->
+    <div class="mt-4">
+        <div class="section-title mb-3">Course Pre-requisites</div>
+        <ul>
+            <li>Basic computer knowledge is required</li>
+            <li>No prior coding experience needed</li>
+        </ul>
+    </div>
+</section>
+
+
+
+
+
+<section class="bg-light py-5">
+    <div class="container">
+        <h2 class="text-center fw-bold mb-4">Don't just take our words</h2>
+        <p class="text-center mb-5">Trust our students</p>
+        <div class="row">
+            <div class="col-md-8">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="p-3 bg-white shadow rounded">
+                            <strong>Sunidhi</strong>
+                            <p>"Edyoda is very helpful platform..."</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="p-3 bg-white shadow rounded">
+                            <strong>Sourav Sheel</strong>
+                            <p>"Delighted to share that I achieved my certificate..."</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="p-3 bg-white shadow rounded">
+                    <img src="/images/video-thumbnail.jpg" class="img-fluid rounded">
+                    <p class="mt-2">Journey to success starts here</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            document.querySelector(this.getAttribute('href')).scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+    });
+
+    $('#nextBtn').click(function () {
+        if ($('#userForm')[0].checkValidity()) {
+            $('#userForm').hide();
+            $('#courseSummary').show();
+        } else {
+            $('#userForm')[0].reportValidity();
+        }
+    });
+
+</script>
+<script>
+    $(document).ready(function () {
+        $("#payBtn").click(function () {
+            var amount = parseInt('@Math.Round(Convert.ToDecimal(ViewBag.FinalAmount))');
+            var enterCustomerNumber=11919;
+            var selectedgateway=1;
+            var vfb = $('#stnamount').val();
+
+
+
+            const data = {
+                    amount: amount,
+                    cardnumber: 'info@srredu.in',
+                    selectedgateway: '1',
+                    phone: '9849800697',
+                    cardHolderName: 'Janardhan',
+                    cardHolderNumber: '7286887024'
+                };
+                debugger;
+
+                $.ajax({
+                    type: 'POST',
+                    dataType: 'json',
+                    url: 'https://srredu.in/Home/EbuzzIntiatePayment',
+                    data: data,
+                    success: function (recData) {
+                        if (recData.success && recData.paymenturl?.trim()) {
+                            window.location.replace(recData.paymenturl);
+                        } else {
+                            alert("Payment link not generated.");
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error('Error occurred:', status, error);
+                        alert("An error occurred while initiating the payment.");
+                    },
+                    complete: function () {
+                        $('#Loader1').hide();
+                        $payBtn.prop('disabled', false).text('Pay');
+                    }
+                });
+
+            // $.ajax({
+            //         type: 'POST',
+            //         dataType: 'JSON',
+            //         url: 'https://srredu.in/Home/IntiatePayment',
+            //         data: { amount: amount, cardnumber: enterCustomerNumber },
+            //         success: function (recData) {
+            //             debugger;
+            //             if (recData.orderId != null) {
+            //                 const options = {
+            //                     key: 'rzp_test_lGsdswJA3Wc7jY',
+            //                     // amount: amount,
+            //                     name: 'EDUPayman',
+            //                     description: 'Pro Membership',
+            //                     image: '',
+            //                     order_id: recData.orderId,
+            //                     handler: (response) => {
+            //                         debugger;
+
+            //                         const requestBody = {
+            //                             razorpay_payment_id: response.razorpay_payment_id,
+            //                             razorpay_order_id: response.razorpay_order_id,
+            //                             razorpay_signature: response.razorpay_signature
+            //                         };
+            //                         var url = "https://srredu.in/Home/ConfirmPayment?" +
+            //                             "razorpay_payment_id=" + response.razorpay_payment_id +
+            //                             "&razorpay_order_id=" + response.razorpay_order_id +
+            //                             "&razorpay_signature=" + response.razorpay_signature +
+            //                             "&amount=" + amount +
+            //                             "&enterCustomerNumber=" + enterCustomerNumber +
+            //                             "&selectedgateway=" + selectedgateway;
+
+            //                         $.ajax({
+            //                             url: url,
+            //                             type: 'GET', // or 'POST' if your server-side expects a POST request
+            //                             success: function (data) {
+            //                                 debugger;
+            //                                 //alert("Confirmation and course details have been sent to your email address. Please check your inbox.");
+            //                                // srrcall(data);
+            //                                window.location.href = "/Edu/PaymentStatus";
+            //                             },
+            //                             error: function (xhr, status, error) {
+            //                                 console.error('Error:', error);
+            //                                 // Handle errors here
+            //                             }
+            //                         });
+            //                         $('#Loader').hide();
+
+            //                     },
+            //                     prefill: {
+            //                         // name: username,
+            //                         email: 'jurrajanardhan@gmail.com',
+            //                     },
+            //                     theme: {
+            //                         color: '#2222d6'
+            //                     },
+            //                     method: {
+            //                         "card": true, // Allow card payments only
+            //                         "netbanking": true,
+            //                         "upi": true,
+            //                         "wallet": false
+            //                     }
+            //                 };
+            //                 const rzp1 = new window.Razorpay(options);
+            //                 rzp1.open();
+            //             }
+            //             $('#Loader').show();
+            //         },
+            //         error: function () { alert('A error'); }
+            //     });
+        });
+
+
+    });
+</script>
+
+<script>
+    function scrollToSection() {
+        document.getElementById('enrollSection').scrollIntoView({behavior: 'smooth'});
+    }
+</script>
